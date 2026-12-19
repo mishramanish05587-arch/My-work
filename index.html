@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>My Work - फ्यूज़िंग वर्क</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    html, body { width: 100%; overflow-x: hidden; background: #f1f5f9; color: #000; padding-bottom: 25px; }
+    #lockScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #1e40af, #4f46e5); z-index: 9999; display: flex; justify-content: center; align-items: center; padding: 20px; }
+    .lock-box { background: white; padding: 25px 20px; border-radius: 18px; text-align: center; width: 100%; max-width: 300px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+    .lock-box input { font-size: 22px; text-align: center; width: 140px; padding: 8px; margin: 12px 0; border: 2px solid #cbd5e1; border-radius: 10px; letter-spacing: 5px; }
+    .wrap { width: 100%; max-width: 480px; margin: 0 auto; padding: 8px 10px; }
+    
+    /* बड़ा My Work हेडर */
+    header { background: linear-gradient(135deg, #1d4ed8, #2563eb); color: white; padding: 11px 14px; border-radius: 14px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 3px 10px rgba(29,78,216,0.25); }
+    .head-left { display: flex; align-items: center; gap: 10px; }
+    .logo-badge { background: white; color: #1d4ed8; width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    header h1 { font-size: 24px; font-weight: 800; letter-spacing: 0.5px; }
+    header span.sub { font-size: 11px; background: rgba(255,255,255,0.22); padding: 3px 9px; border-radius: 8px; font-weight: bold; }
+
+    /* साफ़ और डार्क अक्षरों वाली घड़ी */
+    .clock-panel { background: #e0f2fe; border: 1.5px solid #7dd3fc; border-radius: 14px; padding: 8px 10px; margin-top: 7px; }
+    .clock-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .clock-date { font-size: 12.5px; font-weight: 800; color: #0f172a; }
+    .clock-time { font-size: 18px; font-weight: 900; color: #0f172a; font-family: monospace; background: #ffffff; padding: 3px 10px; border-radius: 8px; border: 1.5px solid #38bdf8; }
+    .thin-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .btn-in { background: #16a34a; color: white; border: none; padding: 6px 4px; border-radius: 7px; font-weight: bold; font-size: 12px; cursor: pointer; }
+    .btn-out { background: #dc2626; color: white; border: none; padding: 6px 4px; border-radius: 7px; font-weight: bold; font-size: 12px; cursor: pointer; }
+    .tiny-time { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: bold; margin-top: 4px; color: #0f172a; }
+
+    /* कॉम्पैक्ट डैशबोर्ड */
+    .dash-grid { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 6px; margin-top: 7px; }
+    .d-card { background: white; padding: 8px 6px; border-radius: 10px; text-align: center; border-bottom: 3px solid #2563eb; box-shadow: 0 2px 5px rgba(0,0,0,0.04); }
+    .d-card.org { border-bottom-color: #f59e0b; }
+    .d-card.grn { border-bottom-color: #059669; background: #ecfdf5; }
+    .d-lbl { font-size: 10px; color: #334155; font-weight: bold; }
+    .d-val { font-size: 15px; font-weight: 800; color: #000; margin-top: 2px; }
+    .d-card.grn .d-val { color: #065f46; }
+
+    /* सिंगल फॉर्म कार्ड */
+    .card { background: white; border-radius: 14px; padding: 10px; margin-top: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+    .f-grp { margin-bottom: 6px; }
+    .f-lbl { display: block; font-size: 11px; font-weight: bold; color: #334155; margin-bottom: 2px; }
+    input[type="text"], input[type="number"], input[type="date"] { width: 100%; padding: 7px 8px; border: 1.5px solid #cbd5e1; border-radius: 7px; font-size: 13px; color: #000; font-weight: bold; }
+    .rupee-wrap { position: relative; display: flex; align-items: center; }
+    .rupee-sym { position: absolute; left: 9px; font-size: 14px; font-weight: bold; color: #0f172a; }
+    .rupee-wrap input { padding-left: 22px; }
+    .gal-btn { display: flex; align-items: center; justify-content: center; gap: 6px; background: #eff6ff; color: #1d4ed8; border: 1.5px dashed #3b82f6; padding: 7px; border-radius: 8px; font-weight: bold; font-size: 12px; cursor: pointer; }
+    .btn-save { width: 100%; background: #1d4ed8; color: white; border: none; padding: 9px; border-radius: 9px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 6px; }
+
+    /* फ़ोल्डर व काले बोल्ड अक्षर */
+    .sec-title { font-size: 13px; font-weight: bold; color: #1e3a8a; margin: 10px 0 6px 0; }
+    .folder-box { border: 1.5px solid #93c5fd; background: #eff6ff; border-radius: 10px; margin-bottom: 7px; overflow: hidden; }
+    .folder-head { padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; color: #000; font-size: 13px; }
+    .folder-body { padding: 10px; background: white; border-top: 1px solid #bfdbfe; }
+    .black-bold-info { color: #000000; font-weight: 800; font-size: 13px; line-height: 1.7; background: #f8fafc; padding: 8px; border-radius: 8px; border-left: 4px solid #000; }
+    .para-photo { width: 100%; max-height: 190px; object-fit: cover; border-radius: 8px; margin-top: 8px; border: 1.5px solid #94a3b8; cursor: pointer; }
+    .f-acts { display: flex; gap: 6px; margin-top: 8px; }
+    .btn-sm { flex: 1; padding: 6px; border: none; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .btn-edit { background: #fef3c7; color: #000; border: 1px solid #f59e0b; }
+    .btn-close { background: #e2e8f0; color: #000; }
+    .del-btn { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; cursor: pointer; }
+
+    /* मुख्य हिस्ट्री फ़ोल्डर */
+    .main-hist { border: 2px solid #059669; background: #ecfdf5; border-radius: 12px; margin-top: 10px; overflow: hidden; }
+    .main-hist-head { padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; color: #065f46; font-size: 14px; cursor: pointer; }
+    .week-folder { border: 1.5px solid #cbd5e1; background: #f8fafc; border-radius: 9px; margin-bottom: 7px; overflow: hidden; }
+    .week-head { padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; color: #000; font-size: 12.5px; cursor: pointer; }
+    #imgModal, #editModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.88); z-index: 10000; justify-content: center; align-items: center; flex-direction: column; padding: 15px; }
+    #imgModal img { max-width: 95%; max-height: 80vh; border-radius: 10px; }
+    .edit-card { background: white; width: 100%; max-width: 330px; padding: 15px; border-radius: 14px; }
+  </style>
+</head>
+<body>
+  <div id="lockScreen">
+    <div class="lock-box">
+      <h2>🔒 My Work लॉक है</h2>
+      <p style="color: #555; font-size: 13px; margin-top: 4px;">4-अंकों का PIN डालें</p>
+      <input type="password" id="pinInput" maxlength="4" placeholder="****" inputmode="numeric">
+      <button class="btn-save" onclick="checkPin()">खोलें (Unlock)</button>
+      <p id="pinError" style="color: red; font-size: 12px; margin-top: 8px; display: none;">❌ गलत PIN!</p>
+    </div>
+  </div>
+
+  <div id="imgModal" onclick="this.style.display='none'">
+    <img id="modalImg" src="">
+    <p style="color: white; margin-top: 8px; font-size: 13px;">बंद करने के लिए टैप करें</p>
+  </div>
+
+  <div id="editModal">
+    <div class="edit-card">
+      <h4 style="margin-bottom: 8px; color: #1e3a8a;">✏️ फ़ोल्डर सुधारें</h4>
+      <div class="f-grp"><label class="f-lbl">एडवांस (₹):</label><div class="rupee-wrap"><span class="rupee-sym">₹</span><input type="number" id="editAdvInput"></div></div>
+      <div class="f-grp"><label class="f-lbl">साप्ताहिक वेतन (₹):</label><div class="rupee-wrap"><span class="rupee-sym">₹</span><input type="number" id="editSalInput"></div></div>
+      <div class="f-grp"><label class="f-lbl">डिस्क्रिप्शन:</label><input type="text" id="editDescInput"></div>
+      <div class="f-grp">
+        <label for="editPhotoInput" class="gal-btn">🖼️ <span id="editPhotoLabel">नई फोटो चुनें</span></label>
+        <input type="file" id="editPhotoInput" accept="image/*" style="display: none;" onchange="handleEditPhoto(event)">
+      </div>
+      <div style="display: flex; gap: 6px; margin-top: 10px;">
+        <button type="button" class="btn-save" style="margin:0;" onclick="saveFolderEdit()">💾 सेव करें</button>
+        <button type="button" class="btn-save" style="margin:0; background:#64748b;" onclick="closeEditModal()">रद्द करें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- डेली फ़ोल्डर हटाने की पुष्टि; हिस्ट्री की कॉपी अलग सुरक्षित रहती है -->
+  <div id="customConfirmModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:10001; justify-content:center; align-items:center; padding:18px;">
+    <div style="background:#fff; width:100%; max-width:320px; border-radius:14px; padding:18px; box-shadow:0 8px 24px rgba(0,0,0,0.25);">
+      <h3 id="modalHeading" style="font-size:17px; color:#1e3a8a; margin-bottom:10px;">🗑️ फ़ोल्डर हटाएं?</h3>
+      <p id="confirmMsgText" style="font-size:14px; line-height:1.6; color:#111; margin-bottom:15px;">क्या आप यह डेली फ़ोल्डर हटाना चाहते हैं?</p>
+      <div id="confirmBtnsRow" style="display:none; gap:8px;">
+        <button type="button" class="btn-save" style="margin:0; background:#dc2626;" onclick="confirmDeleteYes()">हाँ, हटाएं</button>
+        <button type="button" class="btn-save" style="margin:0; background:#64748b;" onclick="confirmDeleteNo()">रद्द करें</button>
+      </div>
+      <button type="button" id="okOnlyBtn" class="btn-save" style="display:none; margin:0;" onclick="closeMsgModal()">ठीक है</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <header>
+      <div class="head-left"><div class="logo-badge">💼</div><h1>My Work</h1></div>
+      <span class="sub">फ्यूज़िंग वर्क</span>
+    </header>
+
+    <div class="clock-panel">
+      <div class="clock-row">
+        <div class="clock-date" id="liveDate">📅 लोड हो रहा है...</div>
+        <div class="clock-time" id="liveClock">00:00:00</div>
+      </div>
+      <div class="thin-btns">
+        <button type="button" class="btn-in" onclick="doCheckIn()">✅ Check-In (आना)</button>
+        <button type="button" class="btn-out" onclick="doCheckOut()">🛑 Check-Out (जाना)</button>
+      </div>
+      <div class="tiny-time">
+        <span style="color: #15803d;">आज In: <b id="todayInDisplay">--:--</b></span>
+        <span style="color: #b91c1c;">आज Out: <b id="todayOutDisplay">--:--</b></span>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="d-card"><div class="d-lbl">📅 हाज़िरी</div><div class="d-val" id="totalDaysDisplay">0 दिन</div></div>
+      <div class="d-card org"><div class="d-lbl">💸 कुल एडवांस</div><div class="d-val" id="totalAdvDisplay">₹0</div></div>
+      <div class="d-card grn"><div class="d-lbl">🏆 वीकली सैलरी</div><div class="d-val" id="grandTotalDisplay">₹0</div></div>
+    </div>
+
+    <div class="card">
+      <div class="f-grp">
+        <label class="f-lbl">तारीख:</label>
+        <input type="date" id="attDate" onchange="renderAll()">
+      </div>
+      <div class="row-2">
+        <div>
+          <label class="f-lbl">एडवांस:</label>
+          <div class="rupee-wrap"><span class="rupee-sym">₹</span><input type="number" id="advInput" placeholder="0" inputmode="numeric"></div>
+        </div>
+        <div>
+          <label class="f-lbl">साप्ताहिक वेतन:</label>
+          <div class="rupee-wrap"><span class="rupee-sym">₹</span><input type="number" id="salInput" placeholder="0" inputmode="numeric"></div>
+        </div>
+      </div>
+      <div class="f-grp">
+        <label class="f-lbl">काम का विवरण:</label>
+        <input type="text" id="workDesc" placeholder="विवरण लिखें...">
+      </div>
+      <div class="f-grp" style="margin-bottom: 0;">
+        <label for="workPhotoInput" class="gal-btn">🖼️ <span id="photoLabelText">गैलरी से फोटो अपलोड करें</span></label>
+        <input type="file" id="workPhotoInput" accept="image/*" style="display: none;" onchange="handlePhotoSelect(event)">
+      </div>
+      <button type="button" class="btn-save" onclick="saveDailyEntry()">💾 सेव करें</button>
+    </div>
+
+    <div class="sec-title"><span>📁 डेली फ़ोल्डर (मिटाने के लिए टिक लगाएं)</span></div>
+    <div id="attFoldersList"></div>
+
+    <div class="main-hist">
+      <div class="main-hist-head" onclick="toggleMainHistory()">
+        <span><span id="mainHistIcon">📁</span> हिस्ट्री (History)</span>
+        <span style="font-size: 12px;" id="mainHistToggleTxt">खोलें ▼</span>
+      </div>
+      <div id="mainHistoryBody" style="display: none; padding: 10px; background: white; border-top: 1px solid #a7f3d0;">
+        <div id="historyContentArea"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const APP_PIN = "1981";
+    let tempPhotoBase64 = "";
+    let editPhotoBase64 = "";
+    let editingIndex = -1;
+    let openFolderDate = "";
+    let isMainHistOpen = false;
+    let openWeekId = "";
+    let openHistDayKey = "";
+
+    function checkPin() {
+      if (document.getElementById("pinInput").value === APP_PIN) {
+        document.getElementById("lockScreen").style.display = "none";
+      } else {
+        document.getElementById("pinError").style.display = "block";
+        document.getElementById("pinInput").value = "";
+      }
+    }
+
+    function getTodayStr() {
+      const d = new Date();
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+    }
+
+    let activeDateStr = getTodayStr();
+    document.getElementById("attDate").value = activeDateStr;
+
+    function updateLiveClock() {
+      const now = new Date();
+      document.getElementById("liveClock").innerText = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+      document.getElementById("liveDate").innerText = "📅 " + now.toLocaleDateString('hi-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      const curToday = getTodayStr();
+      if (curToday !== activeDateStr) {
+        activeDateStr = curToday;
+        document.getElementById("attDate").value = curToday;
+        renderAll();
+      }
+    }
+    setInterval(updateLiveClock, 1000);
+    updateLiveClock();
+
+    function getShortTime() {
+      return new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+    }
+
+    let dailyFolders = JSON.parse(localStorage.getItem("myWorkFoldersV11")) || [];
+    let archivedWeeks = JSON.parse(localStorage.getItem("myWorkArchivesV11")) || [];
+
+    function compressImageFile(file, callback) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const maxW = 360;
+          const scale = maxW / img.width;
+          canvas.width = maxW;
+          canvas.height = img.height * scale;
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          callback(canvas.toDataURL("image/jpeg", 0.6));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handlePhotoSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      document.getElementById("photoLabelText").innerText = "तैयार हो रही है...";
+      compressImageFile(file, function(base64) {
+        tempPhotoBase64 = base64;
+        document.getElementById("photoLabelText").innerText = "✅ फोटो जुड़ गई";
+      });
+    }
+
+    function handleEditPhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      document.getElementById("editPhotoLabel").innerText = "तैयार हो रही है...";
+      compressImageFile(file, function(base64) {
+        editPhotoBase64 = base64;
+        document.getElementById("editPhotoLabel").innerText = "✅ नई फोटो चुनी गई";
+      });
+    }
+
+    function openFullImage(src) {
+      document.getElementById("modalImg").src = src;
+      document.getElementById("imgModal").style.display = "flex";
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem("myWorkFoldersV11", JSON.stringify(dailyFolders));
+        localStorage.setItem("myWorkArchivesV11", JSON.stringify(archivedWeeks));
+      } catch (e) {
+        alert("⚠️ फोन की मेमोरी भर गई है, कृपया पुराने रिकॉर्ड डिलीट करें।");
+      }
+      renderAll();
+    }
+
+    function clearFormInputs() {
+      document.getElementById("advInput").value = "";
+      document.getElementById("salInput").value = "";
+      document.getElementById("workDesc").value = "";
+      document.getElementById("workPhotoInput").value = "";
+      document.getElementById("photoLabelText").innerText = "गैलरी से फोटो अपलोड करें";
+      tempPhotoBase64 = "";
+    }
+    function upsertEntry(mode) {
+      const date = document.getElementById("attDate").value;
+      if (!date) return alert("तारीख चुनें!");
+
+      const addAdv = parseFloat(document.getElementById("advInput").value) || 0;
+      const addSal = parseFloat(document.getElementById("salInput").value) || 0;
+      const newDesc = document.getElementById("workDesc").value.trim();
+      const nowTime = getShortTime();
+
+      const idx = dailyFolders.findIndex(i => i.date === date);
+      if (idx > -1) {
+        if (mode === "in") dailyFolders[idx].inTime = nowTime;
+        if (mode === "out") dailyFolders[idx].outTime = nowTime;
+        if (addAdv > 0) dailyFolders[idx].adv = (dailyFolders[idx].adv || 0) + addAdv;
+        if (addSal > 0) dailyFolders[idx].sal = (dailyFolders[idx].sal || 0) + addSal;
+        if (newDesc) dailyFolders[idx].desc = newDesc;
+        if (tempPhotoBase64) dailyFolders[idx].photo = tempPhotoBase64;
+      } else {
+        dailyFolders.unshift({
+          date: date,
+          inTime: mode === "in" ? nowTime : "",
+          outTime: mode === "out" ? nowTime : "",
+          adv: addAdv,
+          sal: addSal,
+          desc: newDesc,
+          photo: tempPhotoBase64
+        });
+      }
+      openFolderDate = date;
+      clearFormInputs();
+      saveData();
+      if (mode === "save") {
+        alert("✅ फ़ोल्डर में सेव हो गया!");
+      }
+    }
+
+    function doCheckIn() { upsertEntry("in"); }
+    function doCheckOut() { upsertEntry("out"); }
+    function saveDailyEntry() { upsertEntry("save"); }
+
+    function openEditModal(i) {
+      editingIndex = i;
+      editPhotoBase64 = "";
+      document.getElementById("editAdvInput").value = dailyFolders[i].adv || "";
+      document.getElementById("editSalInput").value = dailyFolders[i].sal || "";
+      document.getElementById("editDescInput").value = dailyFolders[i].desc || "";
+      document.getElementById("editPhotoLabel").innerText = "नई फोटो चुनें";
+      document.getElementById("editModal").style.display = "flex";
+    }
+
+    function closeEditModal() {
+      document.getElementById("editModal").style.display = "none";
+      editingIndex = -1;
+    }
+
+    function saveFolderEdit() {
+      if (editingIndex < 0) return;
+      dailyFolders[editingIndex].adv = parseFloat(document.getElementById("editAdvInput").value) || 0;
+      dailyFolders[editingIndex].sal = parseFloat(document.getElementById("editSalInput").value) || 0;
+      dailyFolders[editingIndex].desc = document.getElementById("editDescInput").value.trim();
+      if (editPhotoBase64) dailyFolders[editingIndex].photo = editPhotoBase64;
+      closeEditModal();
+      saveData();
+      alert("✅ फ़ोल्डर में बदलाव सेव हो गया!");
+    }
+
+    function toggleFolder(d) { openFolderDate = (openFolderDate === d) ? "" : d; renderAll(); }
+    function toggleMainHistory() { isMainHistOpen = !isMainHistOpen; renderAll(); }
+    function toggleWeekFolder(id) { openWeekId = (openWeekId === id) ? "" : id; renderAll(); }
+    function toggleHistDay(k) { openHistDayKey = (openHistDayKey === k) ? "" : k; renderAll(); }
+    let pendingDeleteIndex = -1;
+    let pendingCheckboxEl = null;
+
+    function showMsgModal(title, msg) {
+      document.getElementById("modalHeading").innerText = title;
+      document.getElementById("confirmMsgText").innerText = msg;
+      document.getElementById("confirmBtnsRow").style.display = "none";
+      document.getElementById("okOnlyBtn").style.display = "block";
+      document.getElementById("customConfirmModal").style.display = "flex";
+    }
+
+    function closeMsgModal() {
+      document.getElementById("customConfirmModal").style.display = "none";
+    }
+
+    function onFolderTick(i, checkboxEl) {
+      if (!checkboxEl.checked) return;
+      pendingDeleteIndex = i;
+      pendingCheckboxEl = checkboxEl;
+      const item = dailyFolders[i];
+      document.getElementById("modalHeading").innerText = "🗑️ फ़ोल्डर हटाएं?";
+      document.getElementById("confirmMsgText").innerText = "क्या आप '" + item.date + "' का फ़ोल्डर मिटाना चाहते हैं? (यह हिस्ट्री में सुरक्षित सेव हो जाएगा)";
+      document.getElementById("confirmBtnsRow").style.display = "flex";
+      document.getElementById("okOnlyBtn").style.display = "none";
+      document.getElementById("customConfirmModal").style.display = "flex";
+    }
+
+    function confirmDeleteNo() {
+      if (pendingCheckboxEl) pendingCheckboxEl.checked = false;
+      pendingDeleteIndex = -1;
+      pendingCheckboxEl = null;
+      document.getElementById("customConfirmModal").style.display = "none";
+    }
+
+    function confirmDeleteYes() {
+      const i = pendingDeleteIndex;
+      document.getElementById("customConfirmModal").style.display = "none";
+      if (i < 0 || !dailyFolders[i]) return;
+
+      const item = dailyFolders[i];
+      const folderCopy = { date: item.date, inTime: item.inTime, outTime: item.outTime, adv: item.adv || 0, sal: item.sal || 0, desc: item.desc, photo: item.photo };
+      const todayKey = getTodayStr();
+
+      if (archivedWeeks.length > 0 && archivedWeeks[0].batchKey === todayKey) {
+        archivedWeeks[0].folders.push(folderCopy);
+        const dates = archivedWeeks[0].folders.map(f => f.date).sort();
+        const range = dates.length > 1 ? (dates[0] + " से " + dates[dates.length - 1]) : dates[0];
+        const wkAdv = archivedWeeks[0].folders.reduce((s, f) => s + (f.adv || 0), 0);
+        const wkSal = archivedWeeks[0].folders.reduce((s, f) => s + (f.sal || 0), 0);
+        archivedWeeks[0].title = "हफ़्ता रिकॉर्ड (" + range + ")";
+        archivedWeeks[0].summary = "हाज़िरी: " + archivedWeeks[0].folders.length + " दिन | कुल एडवांस: ₹" + wkAdv + " | कुल वीकली सैलरी: ₹" + (wkAdv + wkSal);
+      } else {
+        const wkAdv = folderCopy.adv || 0;
+        const wkSal = folderCopy.sal || 0;
+        archivedWeeks.unshift({
+          id: "wk_" + Date.now(),
+          batchKey: todayKey,
+          title: "हफ़्ता रिकॉर्ड (" + folderCopy.date + ")",
+          summary: "हाज़िरी: 1 दिन | कुल एडवांस: ₹" + wkAdv + " | कुल वीकली सैलरी: ₹" + (wkAdv + wkSal),
+          folders: [folderCopy]
+        });
+      }
+
+      dailyFolders.splice(i, 1);
+      pendingDeleteIndex = -1;
+      pendingCheckboxEl = null;
+      saveData();
+    }
+
+    function deleteArchiveWeek(idx) {
+      archivedWeeks.splice(idx, 1);
+      saveData();
+    }
+
+    function renderFolderDetail(item, allowEdit, closeFn) {
+      const photoHtml = item.photo ? `<img src="${item.photo}" class="para-photo" onclick="openFullImage('${item.photo}')">` : "";
+      const editBtn = allowEdit ? `<button type="button" class="btn-sm btn-edit" onclick="openEditModal(${item._idx})">✏️ एडिट</button>` : "";
+      return `
+        <div class="folder-body">
+          <div class="black-bold-info">
+            📅 तारीख: ${item.date}<br>
+            ✅ Check-In: ${item.inTime || '--:--'}<br>
+            🛑 Check-Out: ${item.outTime || '--:--'}<br>
+            💸 एडवांस: ₹${item.adv || 0}<br>
+            💰 साप्ताहिक वेतन: ₹${item.sal || 0}<br>
+            📝 विवरण: ${item.desc || '-'}
+          </div>
+          ${photoHtml}
+          <div class="f-acts">
+            ${editBtn}
+            <button type="button" class="btn-sm btn-close" onclick="${closeFn}">⬆️ बंद करें</button>
+          </div>
+        </div>`;
+    }
+
+    function renderAll() {
+      const selDate = document.getElementById("attDate").value;
+      const todayEntry = dailyFolders.find(item => item.date === selDate);
+      document.getElementById("todayInDisplay").innerText = (todayEntry && todayEntry.inTime) ? todayEntry.inTime : "--:--";
+      document.getElementById("todayOutDisplay").innerText = (todayEntry && todayEntry.outTime) ? todayEntry.outTime : "--:--";
+
+      const totalDays = dailyFolders.length;
+      const rawAdv = dailyFolders.reduce((s, i) => s + (i.adv || 0), 0);
+      const rawSal = dailyFolders.reduce((s, i) => s + (i.sal || 0), 0);
+
+      // जब तक साप्ताहिक वेतन (rawSal) 0 है, तब तक सिर्फ़ एडवांस दिखेगा और सैलरी 0 रहेगी।
+      // जैसे ही रविवार को साप्ताहिक वेतन डालेंगे, एडवांस 0 हो जाएगा और सैलरी में (एडवांस + साप्ताहिक वेतन) जुड़कर दिखेगा।
+      const displayAdv = (rawSal > 0) ? 0 : rawAdv;
+      const displaySal = (rawSal > 0) ? (rawAdv + rawSal) : 0;
+
+      document.getElementById("totalDaysDisplay").innerText = totalDays + " दिन";
+      document.getElementById("totalAdvDisplay").innerText = "₹" + displayAdv;
+      document.getElementById("grandTotalDisplay").innerText = "₹" + displaySal;
+
+      const foldersEl = document.getElementById("attFoldersList");
+      if (dailyFolders.length === 0) {
+        foldersEl.innerHTML = `<p style="color:#64748b; font-size:12px; text-align:center; padding:6px;">Check-In या सेव दबाते ही फ़ोल्डर यहाँ बनेगा।</p>`;
+      } else {
+        foldersEl.innerHTML = dailyFolders.map((item, i) => {
+          item._idx = i;
+          const isOpen = (openFolderDate === item.date);
+          return `
+            <div class="folder-box">
+              <div class="folder-head">
+                <div style="display:flex; align-items:center; gap:8px; flex:1; cursor:pointer;" onclick="toggleFolder('${item.date}')">
+                  <input type="checkbox" onclick="event.stopPropagation(); onFolderTick(${i}, this)" style="width:17px; height:17px; cursor:pointer;">
+                  <span>${isOpen ? '📂' : '📁'} ${item.date}</span>
+                </div>
+                <span style="font-size:11px; color:#1d4ed8; cursor:pointer;" onclick="toggleFolder('${item.date}')">${isOpen ? 'बंद करें ▲' : 'खोलें ▼'}</span>
+              </div>
+              ${isOpen ? renderFolderDetail(item, true, `toggleFolder('${item.date}')`) : ''}
+            </div>`;
+        }).join("");
+      }
+
+      document.getElementById("mainHistIcon").innerText = isMainHistOpen ? "📂" : "📁";
+      document.getElementById("mainHistToggleTxt").innerText = isMainHistOpen ? "बंद करें ▲" : "खोलें ▼";
+      document.getElementById("mainHistoryBody").style.display = isMainHistOpen ? "block" : "none";
+
+      if (isMainHistOpen) {
+        let html = "";
+        if (dailyFolders.length > 0) {
+          html += `<div style="font-size:11px; font-weight:bold; color:#1e3a8a; margin-bottom:5px;">📌 चालू हफ़्ते के फ़ोल्डर:</div>`;
+          html += dailyFolders.map((item, idx) => {
+            const key = "cur_" + idx;
+            const isOpen = (openHistDayKey === key);
+            return `<div class="folder-box"><div class="folder-head" onclick="toggleHistDay('${key}')"><span>${isOpen ? '📂' : '📁'} ${item.date}</span><span style="font-size:11px;">${isOpen ? 'बंद करें ▲' : 'खोलें ▼'}</span></div>${isOpen ? renderFolderDetail(item, false, `toggleHistDay('${key}')`) : ''}</div>`;
+          }).join("");
+        }
+
+        if (archivedWeeks.length > 0) {
+          html += `<div style="font-size:11px; font-weight:bold; color:#065f46; margin:8px 0 5px 0;">🗂️ पिछले हफ़्तों के फ़ोल्डर:</div>`;
+          html += archivedWeeks.map((wk, wIdx) => {
+            const isWkOpen = (openWeekId === wk.id);
+            let inner = "";
+            if (isWkOpen) {
+              const sumBox = `<div style="background:#ecfdf5; color:#000; padding:6px 8px; border-radius:6px; font-size:11.5px; font-weight:800; margin-bottom:6px; border:1px solid #6ee7b7;">💰 ${wk.summary}</div>`;
+              const days = (wk.folders || []).map((f, fIdx) => {
+                const dKey = wk.id + "_" + fIdx;
+                const isDOpen = (openHistDayKey === dKey);
+                return `<div class="folder-box" style="margin-bottom:5px;"><div class="folder-head" onclick="toggleHistDay('${dKey}')"><span>${isDOpen ? '📂' : '📁'} ${f.date}</span><span style="font-size:11px;">${isDOpen ? 'बंद करें' : 'खोलें'}</span></div>${isDOpen ? renderFolderDetail(f, false, `toggleHistDay('${dKey}')`) : ''}</div>`;
+              }).join("");
+              inner = `<div style="padding:8px; background:white; border-top:1px solid #cbd5e1;">${sumBox}${days}<button type="button" class="btn-sm btn-close" style="width:100%; margin-top:4px;" onclick="toggleWeekFolder('${wk.id}')">⬆️ हफ़्ता बंद करें</button></div>`;
+            }
+            return `<div class="week-folder"><div class="week-head" onclick="toggleWeekFolder('${wk.id}')"><span>${isWkOpen ? '📂' : '📁'} ${wk.title}</span><button type="button" class="del-btn" onclick="event.stopPropagation(); deleteArchiveWeek(${wIdx})">🗑️</button></div>${inner}</div>`;
+          }).join("");
+        }
+
+        if (!html) html = `<p style="color:#64748b; font-size:12px; text-align:center;">हिस्ट्री में अभी कोई फ़ोल्डर नहीं है।</p>`;
+        document.getElementById("historyContentArea").innerHTML = html;
+      }
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
