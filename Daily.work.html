@@ -595,6 +595,13 @@
 
     downloadGalleryBtn.onclick = () => {
       downloadMemoPhoto();
+          const memoImg = memoCanvas.toDataURL('image/jpeg', 0.85);
+    const homeSlips = JSON.parse(localStorage.getItem('myWorkMemoPhotos') || '{}');
+    const dKey = activeShareDate || getFolderDateKey();
+    if (!homeSlips[dKey]) homeSlips[dKey] = [];
+    homeSlips[dKey].unshift({ id: Date.now(), img: memoImg, time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) });
+    localStorage.setItem('myWorkMemoPhotos', JSON.stringify(homeSlips));
+
       alert('Memo photo saved to your Gallery / Downloads!');
     };
 
