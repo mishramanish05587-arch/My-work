@@ -170,16 +170,10 @@
       if (e.key === 'Enter') unlockApp();
     });
 
-    function toggleView() {
-      const m = document.getElementById('mainAppView');
-      const d = document.getElementById('dailyWorkView');
-      const b = document.getElementById('toggleAppBtn');
-      isDailyWorkOpen = !isDailyWorkOpen;
-      m.style.display = isDailyWorkOpen ? 'none' : 'flex';
-      d.style.display = isDailyWorkOpen ? 'block' : 'none';
-      b.innerText = isDailyWorkOpen ? '← वापस' : 'डेली वर्क';
-      if (!isDailyWorkOpen) renderAll();
+         function toggleView() {
+      window.location.href = 'https://' + 'mishramanish05587-arch.github.io/My-work/Daily.work.html';
     }
+
 
     function updateClock() {
       const now = new Date();
