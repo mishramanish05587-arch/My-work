@@ -589,13 +589,23 @@
       }
     }
 
-    function downloadMemoPhoto() {
-      const fileName = 'Memo_' + (activeShareRecord.styleNumber || 'Style') + '_' + activeShareDate + '.png';
-      const link = document.createElement('a');
-      link.href = memoCanvas.toDataURL('image/png');
-      link.download = fileName;
-      link.click();
+        function downloadMemoPhoto() {
+      const fileName = 'Memo_' + (activeShareDate || 'Slip') + '_' + Date.now() + '.jpg';
+      memoCanvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(() => {
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+        }, 1000);
+      }, 'image/jpeg', 0.95);
     }
+
 
     downloadGalleryBtn.onclick = () => {
       downloadMemoPhoto();
