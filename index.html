@@ -291,12 +291,23 @@
       }
     }
 
-    function dayHTML(dk, item, slipList) {
+         function dayHTML(dk, item, slipList) {
+      let timeParts = [];
+      if (item.inTime && item.inTime !== '--:--') timeParts.push('<b>In:</b> ' + item.inTime);
+      if (item.outTime && item.outTime !== '--:--') timeParts.push('<b>Out:</b> ' + item.outTime);
+      const timeRow = timeParts.length ? '<div style="font-size:15px; font-weight:700; color:#0f172a; margin-bottom:5px;">⏰ ' + timeParts.join(' &nbsp;|&nbsp; ') + '</div>' : '';
+
+      let moneyParts = [];
+      if (item.advance > 0) moneyParts.push('💸 <b>एडवांस:</b> ₹' + item.advance);
+      if (item.salary > 0) moneyParts.push('💵 <b>सैलरी:</b> ₹' + item.salary);
+      const moneyRow = moneyParts.length ? '<div style="font-size:15px; font-weight:700; color:#0f172a; margin-bottom:6px;">' + moneyParts.join(' &nbsp;|&nbsp; ') + '</div>' : '';
+
       let slipsHTML = '';
       if (slipList && slipList.length > 0) {
-        slipsHTML = slipList.map(s => '<div style="margin-top:8px;border:1px solid #cbd5e1;border-radius:10px;padding:6px;background:white;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:11px;color:#475569;"><span>🧾 <b>Memo Slip</b> (' + s.time + ')</span><button onclick="deleteMemoSlip(\'' + dk + '\',' + s.id + ')" style="background:#fee2e2;color:#dc2626;border:none;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:bold;">हटाएं</button></div><img src="' + s.img + '" style="width:100%;border-radius:6px;display:block;border:1px solid #e2e8f0;"></div>').join('');
+        slipsHTML = slipList.map(s => '<div style="margin-top:8px;border:1px solid #cbd5e1;border-radius:10px;padding:6px;background:white;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:12px;color:#475569;"><span>🧾 <b>Memo Slip</b> (' + s.time + ')</span><button onclick="deleteMemoSlip(\'' + dk + '\',' + s.id + ')" style="background:#fee2e2;color:#dc2626;border:none;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:bold;">हटाएं</button></div><img src="' + s.img + '" style="width:100%;border-radius:6px;display:block;border:1px solid #e2e8f0;"></div>').join('');
       }
-      return '<div class="folder-box"><div class="folder-head" onclick="this.nextElementSibling.classList.toggle(\'open\')"><span>📁 ' + dk + (slipList && slipList.length ? ' (🧾 ' + slipList.length + ')' : '') + '</span><span style="color:#b45309">▼</span></div><div class="folder-body"><div>⏰ <b>In:</b> ' + item.inTime + ' | <b>Out:</b> ' + item.outTime + '</div><div>💸 <b>एडवांस:</b> ₹' + item.advance + ' | 💵 <b>सैलरी:</b> ₹' + item.salary + '</div>' + slipsHTML + '<div class="action-row"><button class="btn-edit" onclick="openEdit(\'' + dk + '\')">✏️ एडिट</button><button class="btn-del" onclick="deleteDay(\'' + dk + '\')">🗑️ डिलीट</button></div></div></div>';
+
+      return '<div class="folder-box"><div class="folder-head" onclick="this.nextElementSibling.classList.toggle(\'open\')"><span>📁 ' + dk + (slipList && slipList.length ? ' (🧾 ' + slipList.length + ')' : '') + '</span><span style="color:#b45309">▼</span></div><div class="folder-body">' + timeRow + moneyRow + slipsHTML + '<div class="action-row"><button class="btn-edit" onclick="openEdit(\'' + dk + '\')">✏️ एडिट</button><button class="btn-del" onclick="deleteDay(\'' + dk + '\')">🗑️ डिलीट</button></div></div></div>';
     }
 
     function renderAll() {
