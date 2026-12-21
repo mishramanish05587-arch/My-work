@@ -661,36 +661,68 @@
     document.getElementById("slipModal").classList.add("active");
   }
 
-    async function shareMemoImage() {
+       async function shareMemoImage() {
     const slipEl = document.getElementById("slipCaptureArea");
     const btn = document.getElementById("systemShareBtn");
     const originalText = btn.textContent;
     btn.textContent = "Wait...";
 
+    const styleNum = document.getElementById("slipStyleNumber").textContent || "Memo";
+    const totPcs = document.getElementById("slipTotalPcs").textContent;
+    const totAmt = document.getElementById("slipTotalAmt").textContent;
+    const slipSummary = `MY WORK - Memo Slip\nStyle: ${styleNum}\nTotal Piece: ${totPcs}\nTotal Amount: ${totAmt}`;
+
     try {
       const canvas = await html2canvas(slipEl, {
-        scale: 3,
+        scale: 2,
         useCORS: true,
         backgroundColor: "#ffffff"
       });
 
-      canvas.toBlob(async (blob) => {
-        const styleNum = document.getElementById("slipStyleNumber").textContent || "Memo";
-        const file = new File([blob], `Memo_${styleNum}.png`, { type: "image/png" });
+      const dataUrl = canvas.toDataURL("image/png");
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+      const file = new File([blob], `Memo_${styleNum}.png`, { type: "image/png" });
 
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file]
-          });
-        } else {
-          alert("कृपया इसे GitHub लिंक या अपने ऐप में चलाएं—वहाँ शेयर मेनू सीधे खुलेगा।");
-        }
-        btn.textContent = originalText;
-      }, "image/png");
+      btn.textContent = originalText;
+
+      // 1. पहले Chrome / आधुनिक मोबाइल ब्राउज़र के लिए फोटो शेयर करें
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file]
+        });
+      } 
+      // 2. Median.co / GoNative Android App के लिए असली Share Sheet खोलें
+      else if (window.median && window.median.share) {
+        window.median.share.sharePage({
+          url: dataUrl,
+          text: slipSummary
+        });
+      } 
+      else if (window.gonative && window.gonative.share) {
+        window.gonative.share.sharePage({
+          url: dataUrl,
+          text: slipSummary
+        });
+      }
+      // 3. Median App का डायरेक्ट URL Scheme (अगर ऊपर वाला ब्रिज लोड न हुआ हो)
+      else if (/gonative|median/i.test(navigator.userAgent)) {
+        window.location.href = "median://share/sharePage?text=" + encodeURIComponent(slipSummary);
+      }
+      // 4. सामान्य शेयर Fallback
+      else if (navigator.share) {
+        await navigator.share({
+          title: "MY WORK Memo",
+          text: slipSummary
+        });
+      } else {
+        alert("शेयर मेनू उपलब्ध नहीं है।");
+      }
     } catch (err) {
       btn.textContent = originalText;
     }
   }
+
+    
   setLiveDate();
   renderHeader();
   addRow();
