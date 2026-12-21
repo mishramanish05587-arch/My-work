@@ -669,7 +669,8 @@
          function saveSelectedToStorage() {
       const list = getCheckedMemos();
       if (!list.length) return alert('कृपया Storage में सेव करने के लिए पर्चियों पर टिक लगाएं!');
-      let htmlDoc = '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{font-family:sans-serif;padding:12px;} .box{border:1.5px solid #1e40af;border-radius:8px;padding:10px;margin-bottom:12px;} table{width:100%;border-collapse:collapse;margin-top:6px;text-align:center;font-size:12px;} th{background:#1e40af;color:white;padding:5px;} td{border:1px solid #cbd5e1;padding:5px;}</style></head><body><h3>My Work - Saved Memos</h3>';
+            htmlDoc += '<' + '/body><' + '/html>';
+
       list.forEach(item => {
         const r = item.rec;
         const imgTag = r.logo ? '<img src="' + r.logo + '" style="width:48px;height:48px;border-radius:6px;float:right;">' : '';
