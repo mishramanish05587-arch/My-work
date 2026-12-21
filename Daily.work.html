@@ -605,24 +605,24 @@
       alert('Memo photo saved to your Gallery / Downloads!');
     };
 
-    shareWhatsAppBtn.onclick = () => {
-      const fileName = 'Memo_' + (activeShareRecord.styleNumber || 'Style') + '_' + activeShareDate + '.png';
+        shareWhatsAppBtn.onclick = () => {
+      const fileName = 'Memo_' + (activeShareDate || 'Slip') + '.jpg';
       memoCanvas.toBlob(async (blob) => {
-        if (blob && navigator.canShare) {
-          const file = new File([blob], fileName, { type: 'image/png' });
-          if (navigator.canShare({ files: [file] })) {
+        if (blob) {
+          const file = new File([blob], fileName, { type: 'image/jpeg' });
+          if (navigator.share) {
             try {
               await navigator.share({
                 files: [file],
-                title: 'My Work Memo - ' + activeShareRecord.styleNumber,
-                text: 'Style: ' + activeShareRecord.styleNumber + ' | Total Piece: ' + activeShareRecord.totalPieces + ' | Amount: ' + (activeShareRecord.totalAmount || 0)
+                title: 'My Work Memo',
+                text: 'Style: ' + (activeShareRecord ? activeShareRecord.styleNumber : '')
               });
               return;
             } catch (err) {}
           }
         }
-        downloadMemoPhoto();
-      }, 'image/png');
+        alert('कृपया इस डिवाइस में Save Photo to Gallery बटन का उपयोग करें।');
+      }, 'image/jpeg', 0.9);
     };
 
     window.deleteHistoryEntry = function(dateKey, entryId) {
