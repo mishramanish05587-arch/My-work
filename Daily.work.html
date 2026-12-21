@@ -586,8 +586,13 @@
           if (callback) callback();
         };
         img.onerror = () => { if (callback) callback(); };
-        img.src = rec.logo;
-        {
+                img.src = rec.logo;
+      } else {
+        if (callback) callback();
+      }
+    }
+
+        
         if (downloadGalleryBtn) downloadGalleryBtn.style.display = 'none';
     if (shareWhatsAppBtn) {
       shareWhatsAppBtn.innerText = '📤 Share';
