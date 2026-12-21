@@ -783,6 +783,8 @@
       ctx.fillStyle = "#059669";
       ctx.fillText("TOTAL AMOUNT: " + totAmt, W - 30, y + 43);
 
+            const dataUrl = canvas.toDataURL("image/png");
+
       canvas.toBlob(async function(blob) {
         const file = new File([blob], "Memo_" + styleNum + ".png", { type: "image/png" });
         btn.textContent = originalText;
@@ -791,10 +793,16 @@
           await navigator.share({
             files: [file]
           });
+        } else if (window.median && window.median.share) {
+          window.median.share.sharePage({ url: dataUrl });
         } else {
-          alert("कृपया इसे Chrome ब्राउज़र से खोलें।");
+          const a = document.createElement("a");
+          a.href = dataUrl;
+          a.download = "Memo_" + styleNum + ".png";
+          a.click();
         }
       }, "image/png");
+
     } catch (err) {
       btn.textContent = originalText;
       alert("Error: " + err.message);
