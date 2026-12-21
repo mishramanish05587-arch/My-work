@@ -251,14 +251,10 @@
       closeEdit();
       renderAll();
     }
-
     function deleteDay(dk) {
       if (confirm('क्या आप ' + dk + ' का फ़ोल्डर मिटाना चाहते हैं?')) {
         delete records[dk];
         localStorage.setItem('myWorkData_clean', JSON.stringify(records));
-        const dh = JSON.parse(localStorage.getItem('style_history_folders') || '{}');
-        delete dh[isoToDailyKey(dk)];
-        localStorage.setItem('style_history_folders', JSON.stringify(dh));
         renderAll();
       }
     }
@@ -278,20 +274,7 @@
       return f(m) + ' - ' + f(s);
     }
 
-        function deleteMemoSlip(dk, slipId) {
-      if (confirm('क्या आप होम पेज से यह मेमो पर्ची हटाना चाहते हैं?')) {
-        const ms = JSON.parse(localStorage.getItem('myWorkMemoPhotos') || '{}');
-        const dailyKey = isoToDailyKey(dk);
-        if (ms[dailyKey]) {
-          ms[dailyKey] = ms[dailyKey].filter(x => x.id !== slipId);
-          if (ms[dailyKey].length === 0) delete ms[dailyKey];
-          localStorage.setItem('myWorkMemoPhotos', JSON.stringify(ms));
-          renderAll();
-        }
-      }
-    }
-
-         function dayHTML(dk, item, slipList) {
+    function dayHTML(dk, item) {
       let timeParts = [];
       if (item.inTime && item.inTime !== '--:--') timeParts.push('<b>In:</b> ' + item.inTime);
       if (item.outTime && item.outTime !== '--:--') timeParts.push('<b>Out:</b> ' + item.outTime);
@@ -302,12 +285,7 @@
       if (item.salary > 0) moneyParts.push('💵 <b>सैलरी:</b> ₹' + item.salary);
       const moneyRow = moneyParts.length ? '<div style="font-size:15px; font-weight:700; color:#0f172a; margin-bottom:6px;">' + moneyParts.join(' &nbsp;|&nbsp; ') + '</div>' : '';
 
-      let slipsHTML = '';
-      if (slipList && slipList.length > 0) {
-        slipsHTML = slipList.map(s => '<div style="margin-top:8px;border:1px solid #cbd5e1;border-radius:10px;padding:6px;background:white;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:12px;color:#475569;"><span>🧾 <b>Memo Slip</b> (' + s.time + ')</span><button onclick="deleteMemoSlip(\'' + dk + '\',' + s.id + ')" style="background:#fee2e2;color:#dc2626;border:none;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:bold;">हटाएं</button></div><img src="' + s.img + '" style="width:100%;border-radius:6px;display:block;border:1px solid #e2e8f0;"></div>').join('');
-      }
-
-      return '<div class="folder-box"><div class="folder-head" onclick="this.nextElementSibling.classList.toggle(\'open\')"><span>📁 ' + dk + (slipList && slipList.length ? ' (🧾 ' + slipList.length + ')' : '') + '</span><span style="color:#b45309">▼</span></div><div class="folder-body">' + timeRow + moneyRow + slipsHTML + '<div class="action-row"><button class="btn-edit" onclick="openEdit(\'' + dk + '\')">✏️ एडिट</button><button class="btn-del" onclick="deleteDay(\'' + dk + '\')">🗑️ डिलीट</button></div></div></div>';
+      return '<div class="folder-box"><div class="folder-head" onclick="this.nextElementSibling.classList.toggle(\'open\')"><span>📁 ' + dk + '</span><span style="color:#b45309">▼</span></div><div class="folder-body">' + timeRow + moneyRow + '<div class="action-row"><button class="btn-edit" onclick="openEdit(\'' + dk + '\')">✏️ एडिट</button><button class="btn-del" onclick="deleteDay(\'' + dk + '\')">🗑️ डिलीट</button></div></div></div>';
     }
 
     function renderAll() {
@@ -318,21 +296,16 @@
       document.getElementById('btnInCircle').className = 'circle-btn' + (cur && cur.inTime !== '--:--' ? ' active-in' : '');
       document.getElementById('btnOutCircle').className = 'circle-btn' + (cur && cur.outTime !== '--:--' ? ' active-out' : '');
 
-      const ms = JSON.parse(localStorage.getItem('myWorkMemoPhotos') || '{}');
-      const allDates = new Set(Object.keys(records));
-      Object.keys(ms).forEach(k => { if (ms[k] && ms[k].length) allDates.add(dailyKeyToIso(k)); });
-
       const currWeek = getWeekStartISO(getTodayISO());
       let cDays = 0, cAdv = 0, cSal = 0;
       const cList = [], pWeeks = {};
 
-      Array.from(allDates).sort((a, b) => b.localeCompare(a)).forEach(dk => {
-        const it = records[dk] || { inTime: '--:--', outTime: '--:--', advance: 0, salary: 0 };
-        const slips = ms[isoToDailyKey(dk)] || [];
+      Object.keys(records).sort((a, b) => b.localeCompare(a)).forEach(dk => {
+        const it = records[dk];
         const ws = getWeekStartISO(dk);
         if (ws === currWeek) {
           cList.push(dk);
-          if (it.inTime !== '--:--' || it.advance > 0 || it.salary > 0 || slips.length > 0) cDays++;
+          if (it.inTime !== '--:--' || it.advance > 0 || it.salary > 0) cDays++;
           cAdv += it.advance;
           cSal += it.salary;
         } else {
@@ -346,26 +319,24 @@
       document.getElementById('totalAdvance').innerText = '₹' + cAdv;
       document.getElementById('totalSalary').innerText = '₹' + totComb;
 
-      document.getElementById('currentWeekFolders').innerHTML = cList.map(dk => dayHTML(dk, records[dk] || { inTime: '--:--', outTime: '--:--', advance: 0, salary: 0 }, ms[isoToDailyKey(dk)])).join('');
+      document.getElementById('currentWeekFolders').innerHTML = cList.map(dk => dayHTML(dk, records[dk])).join('');
 
       const pKeys = Object.keys(pWeeks).sort((a, b) => b.localeCompare(a));
       document.getElementById('pastWeeksFolders').innerHTML = pKeys.map(wk => {
         let wAdv = 0, wSal = 0, wDays = 0;
         pWeeks[wk].forEach(dk => {
-          const r = records[dk] || { inTime: '--:--', outTime: '--:--', advance: 0, salary: 0 };
-          const slips = ms[isoToDailyKey(dk)] || [];
-          if (r.inTime !== '--:--' || r.advance > 0 || r.salary > 0 || slips.length > 0) wDays++;
+          const r = records[dk];
+          if (r.inTime !== '--:--' || r.advance > 0 || r.salary > 0) wDays++;
           wAdv += r.advance;
           wSal += r.salary;
         });
         const wTot = wSal > 0 ? (wSal + wAdv) : wAdv;
-        const inner = pWeeks[wk].map(dk => dayHTML(dk, records[dk] || { inTime: '--:--', outTime: '--:--', advance: 0, salary: 0 }, ms[isoToDailyKey(dk)])).join('');
+        const inner = pWeeks[wk].map(dk => dayHTML(dk, records[dk])).join('');
         return '<div class="folder-box"><div class="folder-head week-head" onclick="this.nextElementSibling.classList.toggle(\'open\')"><span>🗂️ ' + formatWeekRange(wk) + ' (' + wDays + ' दिन)</span><span>₹' + wTot + ' ▼</span></div><div class="folder-body"><div style="font-weight:bold;color:#b45309;margin-bottom:6px">कुल सैलरी: ₹' + wTot + ' (एडवांस ₹' + wAdv + ' + सैलरी ₹' + wSal + ')</div>' + inner + '</div></div>';
       }).join('');
     }
-
-      
     renderAll();
   </script>
 </body>
 </html>
+    
