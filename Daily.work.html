@@ -399,18 +399,32 @@
     openHistoryBtn.onclick = () => { renderHistory(); historyModal.classList.add('active'); };
     closeHistoryBtn.onclick = () => historyModal.classList.remove('active');
 
-        function renderHistory() {
+            function renderHistory() {
       const historyData = JSON.parse(localStorage.getItem('style_history_folders') || '{}');
       const dates = Object.keys(historyData);
       if (!dates.length) {
         historyContainer.innerHTML = '<p style="text-align:center;color:#64748b;padding:20px;">No saved records found.</p>';
         return;
       }
-      historyContainer.innerHTML = '<div style="display:flex;gap:8px;margin-bottom:10px;position:sticky;top:0;z-index:10;background:#f8fafc;padding:6px 0;">' +
-        '<button onclick="shareSelectedMemos()" style="flex:1;background:#16a34a;color:white;border:none;padding:8px;border-radius:8px;font-weight:bold;font-size:12px;">📤 Share Selected (WhatsApp)</button>' +
-        '<button onclick="saveSelectedToStorage()" style="flex:1;background:#1e40af;color:white;border:none;padding:8px;border-radius:8px;font-weight:bold;font-size:12px;">💾 Save to Internal Storage</button>' +
-      '</div>';
 
+      const modalBox = historyContainer.parentElement;
+      modalBox.style.display = 'flex';
+      modalBox.style.flexDirection = 'column';
+      modalBox.style.overflow = 'hidden';
+      historyContainer.style.overflowY = 'auto';
+      historyContainer.style.flex = '1';
+
+      let topBar = document.getElementById('fixedHistoryActionBar');
+      if (!topBar) {
+        topBar = document.createElement('div');
+        topBar.id = 'fixedHistoryActionBar';
+        topBar.style.cssText = 'display:flex;gap:6px;padding:6px 0 8px 0;background:#fff;border-bottom:1px solid #cbd5e1;margin-bottom:8px;flex-shrink:0;';
+        topBar.innerHTML = '<button onclick="shareSelectedMemos()" style="flex:1;background:#16a34a;color:white;border:none;padding:6px 8px;border-radius:6px;font-weight:bold;font-size:11px;">📤 Share (WhatsApp)</button>' +
+          '<button onclick="saveSelectedToStorage()" style="flex:1;background:#1e40af;color:white;border:none;padding:6px 8px;border-radius:6px;font-weight:bold;font-size:11px;">💾 Save (Storage)</button>';
+        modalBox.insertBefore(topBar, historyContainer);
+      }
+
+      historyContainer.innerHTML = '';
       dates.forEach((dateKey, idx) => {
         const records = historyData[dateKey];
         if (!records || !records.length) return;
@@ -418,6 +432,8 @@
         folderDiv.className = 'folder-card';
         const folderHeader = document.createElement('div');
         folderHeader.className = 'folder-header';
+        folderHeader.style.padding = '8px 10px';
+        folderHeader.style.fontSize = '13px';
         folderHeader.innerHTML = '<span>📁 ' + dateKey + ' (' + records.length + ' Saved)</span><span>▼</span>';
         const folderContent = document.createElement('div');
         folderContent.className = 'folder-content' + (idx === 0 ? ' open' : '');
@@ -426,22 +442,22 @@
         records.forEach(rec => {
           const entryDiv = document.createElement('div');
           entryDiv.className = 'saved-entry';
-          const imgHtml = rec.logo ? '<img src="' + rec.logo + '" class="entry-thumb" />' : '<div class="entry-thumb" style="display:flex;align-items:center;justify-content:center;font-size:10px;color:#64748b;">NO LOGO</div>';
+          const imgHtml = rec.logo ? '<img src="' + rec.logo + '" class="entry-thumb" style="width:42px;height:42px;">' : '<div class="entry-thumb" style="width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-size:9px;color:#64748b;">NO LOGO</div>';
           const rowsHtml = rec.rows.map(r => '<tr><td>' + (r.rate || 0) + '</td><td>' + r.cut + '</td><td>' + r.size + '</td><td>' + r.piece + '</td></tr>').join('');
           const amtShow = rec.totalAmount !== undefined ? rec.totalAmount : 0;
 
           entryDiv.innerHTML =
-            '<div class="entry-header-box">' +
-              '<input type="checkbox" class="memo-select-chk" data-date="' + dateKey + '" data-id="' + rec.id + '" style="width:20px;height:20px;margin-right:6px;accent-color:#16a34a;">' +
+            '<div class="entry-header-box" style="margin-bottom:5px;">' +
+              '<input type="checkbox" class="memo-select-chk" data-date="' + dateKey + '" data-id="' + rec.id + '" style="width:17px;height:17px;margin-right:4px;accent-color:#16a34a;">' +
               imgHtml +
               '<div class="entry-meta">' +
-                '<div style="font-weight:bold;color:#1e40af;font-size:13px;">Style: ' + rec.styleNumber + '</div>' +
+                '<div style="font-weight:bold;color:#1e40af;font-size:12px;">Style: ' + rec.styleNumber + '</div>' +
                 '<div style="color:#475569;font-size:11px;">Pcs: <b>' + rec.totalPieces + '</b> | Amt: <b style="color:#b91c1c;">' + amtShow + '</b> (' + rec.time + ')</div>' +
               '</div>' +
-              '<div class="entry-actions">' +
-                '<button class="edit-btn" onclick="editHistoryEntry(\'' + dateKey + '\',' + rec.id + ')">Edit</button>' +
-                '<button class="share-btn" onclick="openShareBox(\'' + dateKey + '\',' + rec.id + ')">Share</button>' +
-                '<button class="delete-btn" onclick="deleteHistoryEntry(\'' + dateKey + '\',' + rec.id + ')">Del</button>' +
+              '<div class="entry-actions" style="gap:4px;">' +
+                '<button class="edit-btn" style="padding:3px 7px;font-size:10px;" onclick="editHistoryEntry(\'' + dateKey + '\',' + rec.id + ')">Edit</button>' +
+                '<button class="share-btn" style="padding:3px 7px;font-size:10px;" onclick="openShareBox(\'' + dateKey + '\',' + rec.id + ')">Share</button>' +
+                '<button class="delete-btn" style="padding:3px 7px;font-size:10px;" onclick="deleteHistoryEntry(\'' + dateKey + '\',' + rec.id + ')">Delete</button>' +
               '</div>' +
             '</div>' +
             '<table class="mini-table">' +
@@ -450,6 +466,12 @@
             '</table>';
           folderContent.appendChild(entryDiv);
         });
+        folderDiv.appendChild(folderHeader);
+        folderDiv.appendChild(folderContent);
+        historyContainer.appendChild(folderDiv);
+      });
+    }
+
         folderDiv.appendChild(folderHeader);
         folderDiv.appendChild(folderContent);
         historyContainer.appendChild(folderDiv);
