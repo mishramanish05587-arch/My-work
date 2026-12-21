@@ -666,23 +666,31 @@
       window.location.href = 'whatsapp://send?text=' + encodeURIComponent(fullText);
     }
 
-    function saveSelectedToStorage() {
+         function saveSelectedToStorage() {
       const list = getCheckedMemos();
-      if (!list.length) return alert('कृपया Internal Storage में सेव करने के लिए पर्चियों पर टिक लगाएं!');
-      let htmlDoc = '<html><head><meta charset="UTF-8"><style>body{font-family:sans-serif;padding:15px;} .box{border:1.5px solid #1e40af;border-radius:10px;padding:10px;margin-bottom:14px;} table{width:100%;border-collapse:collapse;margin-top:6px;text-align:center;font-size:12px;} th{background:#1e40af;color:white;padding:5px;} td{border:1px solid #cbd5e1;padding:5px;}</style></head><body><h2>My Work - Saved Memos</h2>';
+      if (!list.length) return alert('कृपया Storage में सेव करने के लिए पर्चियों पर टिक लगाएं!');
+      let htmlDoc = '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{font-family:sans-serif;padding:12px;} .box{border:1.5px solid #1e40af;border-radius:8px;padding:10px;margin-bottom:12px;} table{width:100%;border-collapse:collapse;margin-top:6px;text-align:center;font-size:12px;} th{background:#1e40af;color:white;padding:5px;} td{border:1px solid #cbd5e1;padding:5px;}</style></head><body><h3>My Work - Saved Memos</h3>';
       list.forEach(item => {
         const r = item.rec;
-        const imgTag = r.logo ? '<img src="' + r.logo + '" style="width:50px;height:50px;border-radius:6px;float:right;">' : '';
-        const rows = (r.rows || []).map(x => '<tr><td>' + x.rate + '</td><td>' + x.cut + '</td><td>' + x.size + '</td><td>' + x.piece + '</td></tr>').join('');
+        const imgTag = r.logo ? '<img src="' + r.logo + '" style="width:48px;height:48px;border-radius:6px;float:right;">' : '';
+        const rows = (r.rows || new Array()).map(x => '<tr><td>' + x.rate + '</td><td>' + x.cut + '</td><td>' + x.size + '</td><td>' + x.piece + '</td></tr>').join('');
         htmlDoc += '<div class="box">' + imgTag + '<b>Date:</b> ' + item.dateKey + '<br><b>Style:</b> ' + r.styleNumber + '<br><b>Total Pcs:</b> ' + r.totalPieces + ' | <b>Amount:</b> ₹' + (r.totalAmount || 0) + '<table><tr><th>RATE</th><th>CUT</th><th>SIZE</th><th>PIECE</th></tr>' + rows + '</table></div>';
       });
-            htmlDoc += '<' + 'script>window.print();<' + '/script></body></html>';
+      htmlDoc += '</body></html>';
 
-      const w = window.open('', '_blank');
-      if (w) { w.document.write(htmlDoc); w.document.close(); }
-      else { alert('कृपया इसे Chrome ब्राउज़र में खोलकर Save as PDF करें।'); }
+      const blob = new Blob([htmlDoc], { type: 'text/html' });
+      const file = new File([blob], 'MyWork_Memos_' + Date.now() + '.html', { type: 'text/html' });
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: 'Save My Work Memos' }).catch(() => {});
+      } else {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'MyWork_Memos_' + Date.now() + '.html';
+        a.click();
+      }
     }
 
+     
     window.deleteHistoryEntry = function(dateKey, id) {
       if (!confirm('Delete this entry?')) return;
       const historyData = JSON.parse(localStorage.getItem('style_history_folders') || '{}');
