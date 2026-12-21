@@ -62,10 +62,6 @@
   </style>
 </head>
 <body>
-<div style="position:fixed; top:0; left:0; width:100%; z-index:999; background:linear-gradient(135deg,#b45309,#d97706); color:white; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; box-sizing:border-box;">
-  <div style="font-size:20px; font-weight:800;">💼 My Work</div>
-  <button onclick="window.location.href='https://' + 'mishramanish05587-arch.github.io/My-work/'" style="background:#fffbeb; color:#b45309; border:none; padding:6px 14px; border-radius:16px; font-size:12px; font-weight:800;">← वापस</button>
-</div>
   <div class="app-container">
     <div class="date-bar" id="liveDateBar">Loading Date...</div>
 
@@ -399,31 +395,13 @@
     openHistoryBtn.onclick = () => { renderHistory(); historyModal.classList.add('active'); };
     closeHistoryBtn.onclick = () => historyModal.classList.remove('active');
 
-            function renderHistory() {
+    function renderHistory() {
       const historyData = JSON.parse(localStorage.getItem('style_history_folders') || '{}');
       const dates = Object.keys(historyData);
       if (!dates.length) {
         historyContainer.innerHTML = '<p style="text-align:center;color:#64748b;padding:20px;">No saved records found.</p>';
         return;
       }
-
-      const modalBox = historyContainer.parentElement;
-      modalBox.style.display = 'flex';
-      modalBox.style.flexDirection = 'column';
-      modalBox.style.overflow = 'hidden';
-      historyContainer.style.overflowY = 'auto';
-      historyContainer.style.flex = '1';
-
-      let topBar = document.getElementById('fixedHistoryActionBar');
-      if (!topBar) {
-        topBar = document.createElement('div');
-        topBar.id = 'fixedHistoryActionBar';
-        topBar.style.cssText = 'display:flex;gap:6px;padding:6px 0 8px 0;background:#fff;border-bottom:1px solid #cbd5e1;margin-bottom:8px;flex-shrink:0;';
-        topBar.innerHTML = '<button onclick="shareSelectedMemos()" style="flex:1;background:#16a34a;color:white;border:none;padding:6px 8px;border-radius:6px;font-weight:bold;font-size:11px;">📤 Share (WhatsApp)</button>' +
-          '<button onclick="saveSelectedToStorage()" style="flex:1;background:#1e40af;color:white;border:none;padding:6px 8px;border-radius:6px;font-weight:bold;font-size:11px;">💾 Save (Storage)</button>';
-        modalBox.insertBefore(topBar, historyContainer);
-      }
-
       historyContainer.innerHTML = '';
       dates.forEach((dateKey, idx) => {
         const records = historyData[dateKey];
@@ -432,8 +410,6 @@
         folderDiv.className = 'folder-card';
         const folderHeader = document.createElement('div');
         folderHeader.className = 'folder-header';
-        folderHeader.style.padding = '8px 10px';
-        folderHeader.style.fontSize = '13px';
         folderHeader.innerHTML = '<span>📁 ' + dateKey + ' (' + records.length + ' Saved)</span><span>▼</span>';
         const folderContent = document.createElement('div');
         folderContent.className = 'folder-content' + (idx === 0 ? ' open' : '');
@@ -442,36 +418,26 @@
         records.forEach(rec => {
           const entryDiv = document.createElement('div');
           entryDiv.className = 'saved-entry';
-          const imgHtml = rec.logo ? '<img src="' + rec.logo + '" class="entry-thumb" style="width:42px;height:42px;">' : '<div class="entry-thumb" style="width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-size:9px;color:#64748b;">NO LOGO</div>';
+          const imgHtml = rec.logo ? '<img src="' + rec.logo + '" class="entry-thumb" />' : '<div class="entry-thumb" style="display:flex;align-items:center;justify-content:center;font-size:10px;color:#64748b;">NO LOGO</div>';
           const rowsHtml = rec.rows.map(r => '<tr><td>' + (r.rate || 0) + '</td><td>' + r.cut + '</td><td>' + r.size + '</td><td>' + r.piece + '</td></tr>').join('');
           const amtShow = rec.totalAmount !== undefined ? rec.totalAmount : 0;
 
           entryDiv.innerHTML =
-            '<div class="entry-header-box" style="margin-bottom:5px;">' +
-              '<input type="checkbox" class="memo-select-chk" data-date="' + dateKey + '" data-id="' + rec.id + '" style="width:17px;height:17px;margin-right:4px;accent-color:#16a34a;">' +
-              imgHtml +
+            '<div class="entry-header-box">' + imgHtml +
               '<div class="entry-meta">' +
-                '<div style="font-weight:bold;color:#1e40af;font-size:12px;">Style: ' + rec.styleNumber + '</div>' +
+                '<div style="font-weight:bold;color:#1e40af;font-size:13px;">Style: ' + rec.styleNumber + '</div>' +
                 '<div style="color:#475569;font-size:11px;">Pcs: <b>' + rec.totalPieces + '</b> | Amt: <b style="color:#b91c1c;">' + amtShow + '</b> (' + rec.time + ')</div>' +
               '</div>' +
-              '<div class="entry-actions" style="gap:4px;">' +
-                '<button class="edit-btn" style="padding:3px 7px;font-size:10px;" onclick="editHistoryEntry(\'' + dateKey + '\',' + rec.id + ')">Edit</button>' +
-                '<button class="share-btn" style="padding:3px 7px;font-size:10px;" onclick="openShareBox(\'' + dateKey + '\',' + rec.id + ')">Share</button>' +
-                '<button class="delete-btn" style="padding:3px 7px;font-size:10px;" onclick="deleteHistoryEntry(\'' + dateKey + '\',' + rec.id + ')">Delete</button>' +
+              '<div class="entry-actions">' +
+                '<button class="edit-btn" onclick="editHistoryEntry(\'' + dateKey + '\',' + rec.id + ')">Edit</button>' +
+                '<button class="share-btn" onclick="openShareBox(\'' + dateKey + '\',' + rec.id + ')">Share</button>' +
+                '<button class="delete-btn" onclick="deleteHistoryEntry(\'' + dateKey + '\',' + rec.id + ')">Delete</button>' +
               '</div>' +
             '</div>' +
-            '<table class="mini-table">' +
-              '<tr style="background:#eff6ff;color:#1e40af;font-weight:bold;"><td>Rate</td><td>Cut</td><td>Size</td><td>Pcs</td></tr>' +
-              rowsHtml +
-            '</table>';
+            '<table class="mini-table"><thead><tr><th>Rate</th><th>Cut No</th><th>Size</th><th>Piece</th></tr></thead><tbody>' + rowsHtml +
+            '<tr style="background:#eff6ff;font-weight:bold;"><td colspan="2">TOTAL PCS: ' + rec.totalPieces + '</td><td colspan="2" style="color:#b91c1c;">AMOUNT: ' + amtShow + '</td></tr></tbody></table>';
           folderContent.appendChild(entryDiv);
         });
-        folderDiv.appendChild(folderHeader);
-        folderDiv.appendChild(folderContent);
-        historyContainer.appendChild(folderDiv);
-      });
-    }
-
         folderDiv.appendChild(folderHeader);
         folderDiv.appendChild(folderContent);
         historyContainer.appendChild(folderDiv);
@@ -608,95 +574,55 @@
           if (callback) callback();
         };
         img.onerror = () => { if (callback) callback(); };
-                img.src = rec.logo;
+        img.src = rec.logo;
       } else {
+        ctx.strokeStyle = '#93c5fd';
+        ctx.strokeRect(w - 130, 48, 108, 108);
+        ctx.fillStyle = '#64748b';
+        ctx.font = 'bold 14px Arial';
+        ctx.fillText('NO LOGO', w - 76, 107);
         if (callback) callback();
       }
     }
 
-        
-        if (downloadGalleryBtn) downloadGalleryBtn.style.display = 'none';
-    if (shareWhatsAppBtn) {
-      shareWhatsAppBtn.innerText = '📤 Share';
-      shareWhatsAppBtn.style.cssText = 'background:#16a34a;color:white;border:none;padding:8px 20px;border-radius:20px;font-weight:bold;font-size:13px;width:auto;margin:8px auto;display:block;';
-      shareWhatsAppBtn.onclick = () => {
-        const fileName = 'Memo_' + (activeShareDate || 'Slip') + '.png';
-        memoCanvas.toBlob(async (blob) => {
-          if (blob && navigator.canShare) {
-            const file = new File([blob], fileName, { type: 'image/png' });
-            if (navigator.canShare({ files: [file] })) {
-              try { await navigator.share({ files: [file], title: 'Memo Slip' }); return; } catch (e) {}
-            }
+    function downloadMemoPhoto() {
+      const fileName = 'Memo_' + (activeShareRecord.styleNumber || 'Style') + '_' + activeShareDate + '.png';
+      const link = document.createElement('a');
+      link.href = memoCanvas.toDataURL('image/png');
+      link.download = fileName;
+      link.click();
+    }
+
+    downloadGalleryBtn.onclick = () => {
+      downloadMemoPhoto();
+      alert('Memo photo saved to your Gallery / Downloads!');
+    };
+
+    shareWhatsAppBtn.onclick = () => {
+      const fileName = 'Memo_' + (activeShareRecord.styleNumber || 'Style') + '_' + activeShareDate + '.png';
+      memoCanvas.toBlob(async (blob) => {
+        if (blob && navigator.canShare) {
+          const file = new File([blob], fileName, { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({
+                files: [file],
+                title: 'My Work Memo - ' + activeShareRecord.styleNumber,
+                text: 'Style: ' + activeShareRecord.styleNumber + ' | Total Piece: ' + activeShareRecord.totalPieces + ' | Amount: ' + (activeShareRecord.totalAmount || 0)
+              });
+              return;
+            } catch (err) {}
           }
-          const rec = activeShareRecord || {};
-          let msg = '*MY WORK MEMO*\nDate: ' + (activeShareDate || '') + '\nStyle: ' + (rec.styleNumber || '') + '\nTotal Pcs: ' + (rec.totalPieces || 0) + ' | Amount: ₹' + (rec.totalAmount || 0);
-          window.location.href = 'whatsapp://send?text=' + encodeURIComponent(msg);
-        }, 'image/png');
-      };
-    }
+        }
+        downloadMemoPhoto();
+      }, 'image/png');
+    };
 
-    function getCheckedMemos() {
-      const historyData = JSON.parse(localStorage.getItem('style_history_folders') || '{}');
-      const selected = [];
-      document.querySelectorAll('.memo-select-chk:checked').forEach(chk => {
-        const dk = chk.getAttribute('data-date');
-        const id = Number(chk.getAttribute('data-id'));
-        const rec = (historyData[dk] || []).find(r => r.id === id);
-        if (rec) selected.push({ dateKey: dk, rec });
-      });
-      return selected;
-    }
-
-    function shareSelectedMemos() {
-      const list = getCheckedMemos();
-      if (!list.length) return alert('कृपया पहले कम से कम 1 पर्ची पर टिक (Select) लगाएं!');
-      let fullText = '*MY WORK - SELECTED MEMOS*\n\n';
-      let grandPcs = 0, grandAmt = 0;
-      list.forEach((item, i) => {
-        const r = item.rec;
-        grandPcs += Number(r.totalPieces || 0);
-        grandAmt += Number(r.totalAmount || 0);
-        fullText += (i + 1) + '. *Date:* ' + item.dateKey + ' | *Style:* ' + r.styleNumber + '\n';
-        (r.rows || []).forEach(row => {
-          fullText += '   Rate: ' + row.rate + ' | Cut: ' + row.cut + ' | Size: ' + row.size + ' | Pcs: ' + row.piece + '\n';
-        });
-        fullText += '   *Total: ' + r.totalPieces + ' Pcs = ₹' + (r.totalAmount || 0) + '*\n\n';
-      });
-      fullText += '*GRAND TOTAL: ' + grandPcs + ' Pcs | ₹' + grandAmt + '*';
-      window.location.href = 'whatsapp://send?text=' + encodeURIComponent(fullText);
-    }
-
-              function saveSelectedToStorage() {
-      const list = getCheckedMemos();
-      if (!list.length) return alert('कृपया Storage में सेव करने के लिए पर्चियों पर टिक लगाएं!');
-      let htmlDoc = '<!DOCTYPE html><' + 'html><' + 'head><meta charset="UTF-8"><' + 'style>body{font-family:sans-serif;padding:12px;} .box{border:1.5px solid #1e40af;border-radius:8px;padding:10px;margin-bottom:12px;} table{width:100%;border-collapse:collapse;margin-top:6px;text-align:center;font-size:12px;} th{background:#1e40af;color:white;padding:5px;} td{border:1px solid #cbd5e1;padding:5px;}<' + '/style><' + '/head><' + 'body><h3>My Work - Saved Memos</h3>';
-      list.forEach(item => {
-        const r = item.rec;
-        const imgTag = r.logo ? '<img src="' + r.logo + '" style="width:48px;height:48px;border-radius:6px;float:right;">' : '';
-        const rows = (r.rows || new Array()).map(x => '<tr><td>' + x.rate + '</td><td>' + x.cut + '</td><td>' + x.size + '</td><td>' + x.piece + '</td></tr>').join('');
-        htmlDoc += '<div class="box">' + imgTag + '<b>Date:</b> ' + item.dateKey + '<br><b>Style:</b> ' + r.styleNumber + '<br><b>Total Pcs:</b> ' + r.totalPieces + ' | <b>Amount:</b> ₹' + (r.totalAmount || 0) + '<table><tr><th>RATE</th><th>CUT</th><th>SIZE</th><th>PIECE</th></tr>' + rows + '</table></div>';
-      });
-      htmlDoc += '<' + '/body><' + '/html>';
-
-      const blob = new Blob([htmlDoc], { type: 'text/html' });
-      const file = new File([blob], 'MyWork_Memos_' + Date.now() + '.html', { type: 'text/html' });
-      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file], title: 'Save My Work Memos' }).catch(() => {});
-      } else {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'MyWork_Memos_' + Date.now() + '.html';
-        a.click();
-      }
-    }
-
-
-     
-    window.deleteHistoryEntry = function(dateKey, id) {
-      if (!confirm('Delete this entry?')) return;
+    window.deleteHistoryEntry = function(dateKey, entryId) {
+      if (!confirm('Delete this saved memo?')) return;
       const historyData = JSON.parse(localStorage.getItem('style_history_folders') || '{}');
       if (historyData[dateKey]) {
-        historyData[dateKey] = historyData[dateKey].filter(item => item.id !== id);
+        historyData[dateKey] = historyData[dateKey].filter(item => item.id !== entryId);
         if (!historyData[dateKey].length) delete historyData[dateKey];
         localStorage.setItem('style_history_folders', JSON.stringify(historyData));
         renderHistory();
