@@ -589,59 +589,43 @@
       }
     }
 
-        function downloadMemoPhoto() {
-      const fileName = 'Memo_' + (activeShareDate || 'Slip') + '_' + Date.now() + '.jpg';
-      memoCanvas.toBlob((blob) => {
-        if (!blob) return;
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = fileName;
-        document.body.appendChild(link);
-        link.click();
-        setTimeout(() => {
-          document.body.removeChild(link);
-          URL.revokeObjectURL(url);
-        }, 1000);
-      }, 'image/jpeg', 0.95);
+            function downloadMemoPhoto() {
+      const fileName = 'Memo_' + (activeShareDate || 'Slip') + '.png';
+      const link = document.createElement('a');
+      link.href = memoCanvas.toDataURL('image/png');
+      link.download = fileName;
+      link.click();
     }
-
 
     downloadGalleryBtn.onclick = () => {
       downloadMemoPhoto();
-          const memoImg = memoCanvas.toDataURL('image/jpeg', 0.85);
-    const homeSlips = JSON.parse(localStorage.getItem('myWorkMemoPhotos') || '{}');
-    const dKey = activeShareDate || getFolderDateKey();
-    if (!homeSlips[dKey]) homeSlips[dKey] = [];
-    homeSlips[dKey].unshift({ id: Date.now(), img: memoImg, time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) });
-    localStorage.setItem('myWorkMemoPhotos', JSON.stringify(homeSlips));
-
-      alert('Memo photo saved to your Gallery / Downloads!');
+      const memoImg = memoCanvas.toDataURL('image/jpeg', 0.85);
+      const homeSlips = JSON.parse(localStorage.getItem('myWorkMemoPhotos') || '{}');
+      const dKey = activeShareDate || getFolderDateKey();
+      if (!homeSlips[dKey]) homeSlips[dKey] = [];
+      homeSlips[dKey].unshift({ id: Date.now(), img: memoImg, time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) });
+      localStorage.setItem('myWorkMemoPhotos', JSON.stringify(homeSlips));
+      alert('Saved!');
     };
 
-            shareWhatsAppBtn.onclick = () => {
-      const fileName = 'Memo_' + (activeShareDate || 'Slip') + '.jpg';
+    shareWhatsAppBtn.onclick = () => {
+      const fileName = 'Memo_' + (activeShareDate || 'Slip') + '.png';
       memoCanvas.toBlob(async (blob) => {
-        if (blob && navigator.share) {
-          try {
-            const file = new File([blob], fileName, { type: 'image/jpeg' });
-            await navigator.share({
-              files: [file],
-              title: 'My Work Memo'
-            });
-            return;
-          } catch (err) {}
+        if (blob && navigator.canShare) {
+          const file = new File([blob], fileName, { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({
+                files: [file],
+                title: 'My Work Memo',
+                text: 'Style: ' + (activeShareRecord ? activeShareRecord.styleNumber : '') + ' | Total: ' + (activeShareRecord ? activeShareRecord.totalPieces : 0) + ' pcs'
+              });
+              return;
+            } catch (err) {}
+          }
         }
-        const rec = activeShareRecord || {};
-        let msg = '*MY WORK MEMO*\nDate: ' + (activeShareDate || '') + '\nStyle: ' + (rec.styleNumber || '') + '\n';
-        if (rec.rows) {
-          rec.rows.forEach(r => {
-            msg += 'Rate: ' + r.rate + ' | Cut: ' + r.cut + ' | Size: ' + r.size + ' | Pcs: ' + r.piece + '\n';
-          });
-        }
-        msg += '*Total Pcs: ' + (rec.totalPieces || 0) + ' | Amount: ₹' + (rec.totalAmount || 0) + '*';
-        window.location.href = 'whatsapp://send?text=' + encodeURIComponent(msg);
-      }, 'image/jpeg', 0.9);
+        downloadMemoPhoto();
+      }, 'image/png');
     };
 
 
