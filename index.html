@@ -1,342 +1,731 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>My Work</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-    html, body { height: 100%; overflow: hidden; background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 50%, #e0f2fe 100%); color: #1e293b; }
+    :root {
+      --primary: #065f46;
+      --primary-dark: #064e3b;
+      --primary-light: #ecfdf5;
+      --accent: #059669;
+      --gold: #d97706;
+      --danger: #dc2626;
+      --text-dark: #111827;
+      --text-muted: #6b7280;
+      --bg-page: #f0f4f2;
+    }
 
-    #lockScreen { position: fixed; inset: 0; background: linear-gradient(135deg, #b45309, #f59e0b); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; padding: 20px; }
-    .lock-card { background: rgba(255,255,255,0.95); color: #1e293b; padding: 24px; border-radius: 20px; width: 100%; max-width: 310px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
-    .lock-card input { width: 100%; padding: 12px; font-size: 22px; text-align: center; letter-spacing: 6px; border: 2px solid #d97706; border-radius: 12px; margin: 14px 0; font-weight: bold; }
-    .lock-btn { width: 100%; padding: 12px; background: #d97706; color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
 
-    #appWrapper { display: flex; flex-direction: column; height: 100vh; width: 100%; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-dark);
+      min-height: 100vh;
+    }
 
-    .header { background: linear-gradient(135deg, #b45309, #d97706); color: white; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 3px 8px rgba(180,83,9,0.3); flex-shrink: 0; }
-    .header-left { display: flex; align-items: center; gap: 10px; }
-    .logo-box { background: white; width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
-    .header h1 { font-size: 23px; font-weight: 800; letter-spacing: 0.5px; }
-    .nav-btn { background: #fffbeb; color: #b45309; border: none; padding: 6px 12px; border-radius: 16px; font-size: 12px; font-weight: 800; }
+    /* PIN Lock Screen */
+    #pinScreen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 999;
+    }
 
-    #mainAppView { display: flex; flex-direction: column; flex: 1; overflow: hidden; padding: 8px 10px; max-width: 500px; width: 100%; margin: auto; }
-    .card { background: rgba(255,255,255,0.92); border-radius: 12px; padding: 9px 12px; margin-bottom: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); flex-shrink: 0; border: 1px solid #fde68a; }
+    .pin-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 340px;
+      border-radius: 20px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
 
-    .att-card { background: linear-gradient(135deg, #e0f2fe, #bae6fd); border: 1.5px solid #7dd3fc; }
-    .att-row { display: flex; justify-content: space-between; align-items: center; }
-    .date-bold-black { font-size: 15px; font-weight: 900; color: #000000; margin-bottom: 4px; }
-    .big-light-clock { display: inline-block; background: #f0f9ff; border: 1.5px solid #38bdf8; color: #0369a1; font-size: 19px; font-weight: 800; padding: 3px 10px; border-radius: 8px; letter-spacing: 0.5px; }
+    .pin-icon {
+      width: 56px;
+      height: 56px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border-radius: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 12px;
+    }
 
-    .circle-group { display: flex; gap: 14px; align-items: center; }
-    .circle-item { display: flex; flex-direction: column; align-items: center; font-size: 11px; font-weight: 800; }
-    .circle-btn { width: 38px; height: 38px; border-radius: 50%; border: 2px solid #94a3b8; background: #ffffff; color: #64748b; font-size: 17px; font-weight: bold; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
-    .circle-btn.active-in { background: #16a34a; border-color: #15803d; color: white; box-shadow: 0 0 8px rgba(22,163,74,0.5); }
-    .circle-btn.active-out { background: #dc2626; border-color: #b91c1c; color: white; box-shadow: 0 0 8px rgba(220,38,38,0.5); }
-    .time-mini { font-size: 11px; font-weight: 800; margin-top: 6px; padding-top: 4px; border-top: 1px solid rgba(56,189,248,0.4); display: flex; justify-content: space-between; }
+    .pin-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
 
-    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; flex-shrink: 0; }
-    .sum-box { background: white; padding: 7px 4px; border-radius: 10px; text-align: center; border-bottom: 3px solid #d97706; box-shadow: 0 2px 4px rgba(0,0,0,0.04); }
-    .sum-box.green { border-bottom-color: #16a34a; }
-    .sum-label { font-size: 10px; color: #64748b; font-weight: 700; }
-    .sum-val { font-size: 15px; font-weight: 800; color: #0f172a; }
+    .pin-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
 
-    .form-grid { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 6px; margin-bottom: 7px; }
-    .form-grid label { display: block; font-size: 10px; font-weight: 700; color: #475569; margin-bottom: 2px; }
-    .form-grid input { width: 100%; padding: 6px; border: 1.5px solid #fcd34d; border-radius: 8px; font-size: 13px; font-weight: 700; background: #fffbeb; }
-    .btn-save { width: 100%; padding: 8px; background: linear-gradient(135deg, #b45309, #d97706); color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; }
+    .pin-input {
+      width: 100%;
+      padding: 12px;
+      font-size: 22px;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 8px;
+      border: 2px solid #d1d5db;
+      border-radius: 12px;
+      outline: none;
+      margin-bottom: 14px;
+    }
 
-    .folders-scroll { flex: 1; overflow-y: auto; padding-right: 2px; }
-    .folder-box { background: white; border: 1px solid #fcd34d; border-radius: 10px; margin-bottom: 6px; overflow: hidden; }
-    .folder-head { padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; background: #fffbeb; }
-    .week-head { background: #fef3c7; color: #92400e; }
-    .folder-body { display: none; padding: 8px 12px; font-size: 12px; line-height: 1.7; border-top: 1px solid #fde68a; background: white; }
-    .open { display: block; }
-    .action-row { display: flex; gap: 8px; margin-top: 6px; }
-    .btn-edit { background: #e0f2fe; color: #0369a1; border: none; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; }
-    .btn-del { background: #fee2e2; color: #dc2626; border: none; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+    .pin-input:focus {
+      border-color: var(--accent);
+    }
 
-    #editModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 500; align-items: center; justify-content: center; padding: 16px; }
-    .modal-card { background: white; padding: 16px; border-radius: 14px; width: 100%; max-width: 340px; }
-    .modal-card h3 { font-size: 16px; margin-bottom: 10px; color: #b45309; }
-    .modal-card label { display: block; font-size: 12px; font-weight: 700; margin-top: 6px; }
-    .modal-card input { width: 100%; padding: 7px; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 2px; font-weight: bold; }
+    .pin-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
 
-    #dailyWorkView { display: none; flex: 1; width: 100%; }
-    #dailyWorkView iframe { width: 100%; height: 100%; border: none; }
+    .pin-error {
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 10px;
+      display: none;
+    }
+
+    /* Main App Layout */
+    #mainApp {
+      display: none;
+      max-width: 460px;
+      margin: 0 auto;
+      padding-bottom: 30px;
+    }
+
+    .top-header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #ffffff;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(6, 78, 59, 0.2);
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      background: #ffffff;
+      color: var(--primary-dark);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .brand-name {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .daily-work-btn {
+      background: #ffffff;
+      color: var(--primary-dark);
+      border: none;
+      border-radius: 20px;
+      padding: 8px 16px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      text-decoration: none;
+      display: inline-block;
+    }
+    .content-wrap {
+      padding: 14px;
+    }
+
+    /* Live Clock & Check In/Out Card */
+    .clock-card {
+      background: linear-gradient(135deg, #ffffff, var(--primary-light));
+      border: 1.5px solid #a7f3d0;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(6, 95, 70, 0.06);
+    }
+
+    .clock-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .hindi-date {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+
+    .live-time-box {
+      display: inline-block;
+      border: 1.5px solid var(--accent);
+      background: #ffffff;
+      color: var(--primary-dark);
+      font-size: 18px;
+      font-weight: 800;
+      padding: 5px 14px;
+      border-radius: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .in-out-btns {
+      display: flex;
+      gap: 12px;
+    }
+
+    .circle-action {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    .circle-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid #9ca3af;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: #4b5563;
+      margin-bottom: 4px;
+      transition: all 0.2s;
+    }
+
+    .circle-action.in-btn:active .circle-icon {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .circle-action.out-btn:active .circle-icon {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    .label-in {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .label-out {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--danger);
+    }
+
+    .in-out-status {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px dashed #a7f3d0;
+      padding-top: 8px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .status-in { color: var(--accent); }
+    .status-out { color: var(--danger); }
+
+    /* Summary 3 Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .sum-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      border-bottom: 3px solid #d1d5db;
+    }
+
+    .sum-card.att { border-bottom-color: var(--primary); }
+    .sum-card.adv { border-bottom-color: var(--gold); }
+    .sum-card.sal { border-bottom-color: var(--accent); }
+
+    .sum-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .sum-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    /* Entry Form Card */
+    .entry-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      border: 1px solid #e5e7eb;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 9px 8px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-dark);
+      outline: none;
+    }
+
+    .field-input:focus {
+      border-color: var(--accent);
+    }
+
+    .save-entry-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+    }    /* Date Folders & Bold Entries */
+    .folder-box {
+      background: #ffffff;
+      border: 1.5px solid #d1fae5;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .folder-head {
+      background: var(--primary-light);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .folder-content {
+      display: none;
+      padding: 12px;
+      background: #ffffff;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .folder-content.open {
+      display: block;
+    }
+
+    .entry-pill {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      margin-bottom: 8px;
+    }
+
+    .entry-pill:last-child {
+      margin-bottom: 0;
+    }
+
+    .bold-in {
+      font-size: 14px;
+      font-weight: 900;
+      color: #059669;
+    }
+
+    .bold-out {
+      font-size: 14px;
+      font-weight: 900;
+      color: #dc2626;
+    }
+
+    .bold-adv {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: #d97706;
+    }
+
+    .bold-sal {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: #065f46;
+    }
+
+    .del-entry-btn {
+      background: #fee2e2;
+      color: #dc2626;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
-  <div id="lockScreen">
-    <div class="lock-card">
-      <div style="font-size:32px;">🔒</div>
-      <h2 style="margin-top:6px; color:#b45309;">My Work</h2>
-      <p style="font-size:12px; color:#64748b;">ऐप खोलने के लिए पिन दर्ज करें</p>
-      <input type="password" id="pinInput" maxlength="4" inputmode="numeric" placeholder="••••">
-      <button class="lock-btn" onclick="unlockApp()">अनलॉक करें</button>
-      <p id="pinError" style="color:#dc2626; font-size:12px; margin-top:8px; display:none;">गलत पिन! पुनः प्रयास करें</p>
+
+<!-- PIN Lock Screen (1981) -->
+<div id="pinScreen">
+  <div class="pin-card">
+    <div class="pin-icon">🔒</div>
+    <div class="pin-title">My Work</div>
+    <div class="pin-sub">ऐप खोलने के लिए 4-अंकों का पिन डालें</div>
+    <input type="password" id="pinInput" class="pin-input" maxlength="4" inputmode="numeric" placeholder="••••" onkeyup="if(this.value.length===4) checkPin()" />
+    <button class="pin-btn" onclick="checkPin()">अनलॉक करें</button>
+    <div class="pin-error" id="pinError">गलत पिन! कृपया सही पिन डालें।</div>
+  </div>
+</div>
+
+<!-- Main App -->
+<div id="mainApp">
+  <div class="top-header">
+    <div class="brand-left">
+      <div class="brand-badge">💼</div>
+      <div class="brand-name">My Work</div>
     </div>
+    <!-- डेली वर्क फाइल से सीधा लिंक -->
+    <a href="Daily.work.html" class="daily-work-btn">डेली वर्क</a>
   </div>
 
-  <div id="appWrapper">
-    <div class="header">
-      <div class="header-left">
-        <div class="logo-box">💼</div>
-        <h1>My Work</h1>
-      </div>
-      <button id="toggleAppBtn" class="nav-btn" onclick="toggleView()">डेली वर्क</button>
-    </div>
-
-    <div id="mainAppView">
-      <div class="card att-card">
-        <div class="att-row">
-          <div>
-            <div class="date-bold-black" id="todayDisplay">--</div>
-            <div class="big-light-clock" id="liveClock">00:00:00</div>
-          </div>
-          <div class="circle-group">
-            <div class="circle-item">
-              <button id="btnInCircle" class="circle-btn" onclick="markTime('in')">✓</button>
-              <span style="color:#15803d; margin-top:2px;">In</span>
-            </div>
-            <div class="circle-item">
-              <button id="btnOutCircle" class="circle-btn" onclick="markTime('out')">✓</button>
-              <span style="color:#b91c1c; margin-top:2px;">Out</span>
-            </div>
-          </div>
+  <div class="content-wrap">
+    <!-- Live Clock & In/Out -->
+    <div class="clock-card">
+      <div class="clock-top">
+        <div>
+          <div class="hindi-date" id="hindiDateText">मंगलवार, 22 दिस॰ 2026</div>
+          <div class="live-time-box" id="liveClockText">00:00:00 AM</div>
         </div>
-        <div class="time-mini">
-          <span style="color:#15803d;" id="todayInText">In: --:--</span>
-          <span style="color:#b91c1c;" id="todayOutText">Out: --:--</span>
+        <div class="in-out-btns">
+          <button class="circle-action in-btn" onclick="recordCheckIn()">
+            <div class="circle-icon">✓</div>
+            <span class="label-in">In</span>
+          </button>
+          <button class="circle-action out-btn" onclick="recordCheckOut()">
+            <div class="circle-icon">✓</div>
+            <span class="label-out">Out</span>
+          </button>
         </div>
       </div>
-
-      <div class="summary-grid">
-        <div class="sum-box"><div class="sum-label">हाज़िरी</div><div class="sum-val" id="totalDays">0 दिन</div></div>
-        <div class="sum-box"><div class="sum-label">एडवांस</div><div class="sum-val" id="totalAdvance">₹0</div></div>
-        <div class="sum-box green"><div class="sum-label">कुल सैलरी</div><div class="sum-val" id="totalSalary">₹0</div></div>
-      </div>
-
-      <div class="card">
-        <div class="form-grid">
-          <div><label>तारीख</label><input type="date" id="entryDate" onchange="renderAll()"></div>
-          <div><label>एडवांस (₹)</label><input type="number" id="advanceInput" placeholder="0"></div>
-          <div><label>सैलरी (₹)</label><input type="number" id="salaryInput" placeholder="0"></div>
-        </div>
-        <button class="btn-save" onclick="saveEntry()">💾 सेव करें</button>
-      </div>
-
-      <div class="folders-scroll">
-        <div id="currentWeekFolders"></div>
-        <div id="pastWeeksFolders"></div>
+      <div class="in-out-status">
+        <div class="status-in">In: <span id="todayInDisplay">--:--</span></div>
+        <div class="status-out">Out: <span id="todayOutDisplay">--:--</span></div>
       </div>
     </div>
 
-    <div id="dailyWorkView">
-      <iframe id="dailyWorkFrame" src=""></iframe>
+    <!-- 3 Summary Boxes -->
+    <div class="summary-grid">
+      <div class="sum-card att">
+        <div class="sum-label">हाज़िरी</div>
+        <div class="sum-val" id="totalDaysDisplay">0 दिन</div>
+      </div>
+      <div class="sum-card adv">
+        <div class="sum-label">एडवांस</div>
+        <div class="sum-val" style="color:#d97706;" id="totalAdvDisplay">₹0</div>
+      </div>
+      <div class="sum-card sal">
+        <div class="sum-label">कुल सैलरी</div>
+        <div class="sum-val" style="color:#059669;" id="totalSalDisplay">₹0</div>
+      </div>
     </div>
+
+    <!-- Advance & Salary Form -->
+    <div class="entry-card">
+      <div class="form-row">
+        <div>
+          <label class="field-label">तारीख</label>
+          <input type="date" id="entryDateInput" class="field-input" />
+        </div>
+        <div>
+          <label class="field-label">एडवांस (₹)</label>
+          <input type="number" id="entryAdvInput" class="field-input" placeholder="0" />
+        </div>
+        <div>
+          <label class="field-label">सैलरी (₹)</label>
+          <input type="number" id="entrySalInput" class="field-input" placeholder="0" />
+        </div>
+      </div>
+      <button class="save-entry-btn" onclick="saveMoneyEntry()">💾 सेव करें</button>
+    </div>
+
+    <!-- Date Folders List -->
+    <div id="foldersContainer"></div>
   </div>
+</div>
 
-  <div id="editModal">
-    <div class="modal-card">
-      <h3 id="editTitle">एंट्री एडिट करें</h3>
-      <input type="hidden" id="editDateKey">
-      <label>Check-In समय:</label><input type="text" id="editIn">
-      <label>Check-Out समय:</label><input type="text" id="editOut">
-      <label>एडवांस (₹):</label><input type="number" id="editAdv">
-      <label>सैलरी मिली (₹):</label><input type="number" id="editSal">
-      <div style="display:flex; gap:8px; margin-top:12px;">
-        <button onclick="saveEdit()" style="flex:1; padding:8px; background:#16a34a; color:white; border:none; border-radius:8px; font-weight:bold;">अपडेट करें</button>
-        <button onclick="closeEdit()" style="flex:1; padding:8px; background:#64748b; color:white; border:none; border-radius:8px; font-weight:bold;">रद्द करें</button>
-      </div>
-    </div>
-  </div>
-  <script>
-    let isDailyWorkOpen = false;
-    let records = JSON.parse(localStorage.getItem('myWorkData_clean')) || {};
+<script>
+  const APP_PIN = "1981";
+  const STORAGE_KEY = "mywork_attendance_records_v2";
 
-    document.getElementById('dailyWorkFrame').src = 'https://' + 'mishramanish05587-arch.github.io/My-work/Daily.work.html';
+  // 1. PIN Check (1981)
+  function checkPin() {
+    const val = document.getElementById("pinInput").value.trim();
+    if (val === APP_PIN) {
+      sessionStorage.setItem("mw_unlocked", "true");
+      document.getElementById("pinScreen").style.display = "none";
+      document.getElementById("mainApp").style.display = "block";
+      initApp();
+    } else {
+      document.getElementById("pinError").style.display = "block";
+      document.getElementById("pinInput").value = "";
+    }
+  }
 
-        if (sessionStorage.getItem('myWorkUnlocked') === 'yes') {
-      document.getElementById('lockScreen').style.display = 'none';
+  window.addEventListener("DOMContentLoaded", () => {
+    if (sessionStorage.getItem("mw_unlocked") === "true") {
+      document.getElementById("pinScreen").style.display = "none";
+      document.getElementById("mainApp").style.display = "block";
+      initApp();
+    }
+  });
+
+  // 2. Live Clock & Date
+  function getTodayISO() {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const dd = String(now.getDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
+  }
+
+  function updateClock() {
+    const now = new Date();
+    const days = ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"];
+    const months = ["जन॰", "फ़र॰", "मार्च", "अप्रैल", "मई", "जून", "जुल॰", "अग॰", "सित॰", "अक्तू॰", "नव॰", "दिस॰"];
+    document.getElementById("hindiDateText").textContent =
+      `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+    document.getElementById("liveClockText").textContent =
+      now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
+  }
+
+  function initApp() {
+    document.getElementById("entryDateInput").value = getTodayISO();
+    updateClock();
+    setInterval(updateClock, 1000);
+    renderDashboard();
+  }
+
+  function getRecords() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  }
+
+  function saveRecords(data) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    renderDashboard();
+  }
+
+  // 3. Check-In & Check-Out
+  function recordCheckIn() {
+    const today = getTodayISO();
+    const nowTime = new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
+    const data = getRecords();
+    if (!data[today]) data[today] = [];
+    data[today].push({ id: Date.now(), type: "in", time: nowTime });
+    saveRecords(data);
+  }
+
+  function recordCheckOut() {
+    const today = getTodayISO();
+    const nowTime = new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
+    const data = getRecords();
+    if (!data[today]) data[today] = [];
+    data[today].push({ id: Date.now(), type: "out", time: nowTime });
+    saveRecords(data);
+  }
+
+  // 4. Save Advance & Salary
+  function saveMoneyEntry() {
+    const dateVal = document.getElementById("entryDateInput").value || getTodayISO();
+    const advVal = parseFloat(document.getElementById("entryAdvInput").value) || 0;
+    const salVal = parseFloat(document.getElementById("entrySalInput").value) || 0;
+
+    if (advVal <= 0 && salVal <= 0) {
+      alert("कृपया एडवांस या सैलरी की राशि भरें!");
+      return;
     }
 
-    function unlockApp() {
-      const pinVal = document.getElementById('pinInput').value.trim();
-      if (pinVal === '1981') {
-        sessionStorage.setItem('myWorkUnlocked', 'yes');
-        document.getElementById('lockScreen').style.display = 'none';
-      } else {
-        document.getElementById('pinError').style.display = 'block';
-      }
+    const data = getRecords();
+    if (!data[dateVal]) data[dateVal] = [];
+
+    if (advVal > 0) {
+      data[dateVal].push({ id: Date.now() + 1, type: "advance", amount: advVal });
+    }
+    if (salVal > 0) {
+      data[dateVal].push({ id: Date.now() + 2, type: "salary", amount: salVal });
     }
 
-    document.getElementById('pinInput').addEventListener('keyup', function(e) {
-      if (e.key === 'Enter') unlockApp();
+    document.getElementById("entryAdvInput").value = "";
+    document.getElementById("entrySalInput").value = "";
+    saveRecords(data);
+  }
+
+  function deleteEntry(dateKey, entryId) {
+    if (!confirm("क्या आप इस एंट्री को हटाना चाहते हैं?")) return;
+    const data = getRecords();
+    if (data[dateKey]) {
+      data[dateKey] = data[dateKey].filter(item => item.id !== entryId);
+      if (data[dateKey].length === 0) delete data[dateKey];
+      saveRecords(data);
+    }
+  }
+  // 5. Render Totals & Date Folders
+  function renderDashboard() {
+    const data = getRecords();
+    const today = getTodayISO();
+
+    let latestIn = "--:--";
+    let latestOut = "--:--";
+    if (data[today]) {
+      data[today].forEach(item => {
+        if (item.type === "in") latestIn = item.time;
+        if (item.type === "out") latestOut = item.time;
+      });
+    }
+    document.getElementById("todayInDisplay").textContent = latestIn;
+    document.getElementById("todayOutDisplay").textContent = latestOut;
+
+    let totalDays = 0;
+    let totalAdv = 0;
+    let totalSal = 0;
+
+    const sortedDates = Object.keys(data).sort((a, b) => b.localeCompare(a));
+
+    sortedDates.forEach(dateKey => {
+      const items = data[dateKey];
+      const hasAttendance = items.some(i => i.type === "in" || i.type === "out");
+      if (hasAttendance) totalDays += 1;
+
+      items.forEach(i => {
+        if (i.type === "advance") totalAdv += i.amount;
+        if (i.type === "salary") totalSal += i.amount;
+      });
     });
 
-         function toggleView() {
-      window.location.href = 'https://' + 'mishramanish05587-arch.github.io/My-work/Daily.work.html';
+    document.getElementById("totalDaysDisplay").textContent = `${totalDays} दिन`;
+    document.getElementById("totalAdvDisplay").textContent = `₹${totalAdv}`;
+    document.getElementById("totalSalDisplay").textContent = `₹${totalSal}`;
+
+    const container = document.getElementById("foldersContainer");
+    if (sortedDates.length === 0) {
+      container.innerHTML = `<p style="text-align:center;color:#6b7280;font-size:13px;padding:14px;">अभी कोई रिकॉर्ड सेव नहीं है। In, Out या राशि सेव करें।</p>`;
+      return;
     }
 
-
-    function updateClock() {
-      const now = new Date();
-      document.getElementById('liveClock').innerText = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      document.getElementById('todayDisplay').innerText = now.toLocaleDateString('hi-IN', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
-    }
-    setInterval(updateClock, 1000);
-    updateClock();
-
-    function getTodayISO() {
-      const now = new Date();
-      return new Date(now - now.getTimezoneOffset() * 60000).toISOString().split('T')[0];
-    }
-    document.getElementById('entryDate').value = getTodayISO();
-
-    function isoToDailyKey(isoStr) {
-      const p = isoStr.split('-');
-      return p[2] + '-' + p[1] + '-' + p[0];
-    }
-    function dailyKeyToIso(dStr) {
-      const p = dStr.split('-');
-      return p[2] + '-' + p[1] + '-' + p[0];
-    }
-
-    function markTime(type) {
-      const dk = document.getElementById('entryDate').value || getTodayISO();
-      const t = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-      if (!records[dk]) records[dk] = { inTime: '--:--', outTime: '--:--', advance: 0, salary: 0 };
-      if (type === 'in') records[dk].inTime = t;
-      if (type === 'out') records[dk].outTime = t;
-      localStorage.setItem('myWorkData_clean', JSON.stringify(records));
-      renderAll();
-    }
-
-    function saveEntry() {
-      const dk = document.getElementById('entryDate').value;
-      const adv = Number(document.getElementById('advanceInput').value) || 0;
-      const sal = Number(document.getElementById('salaryInput').value) || 0;
-      if (!dk || (adv === 0 && sal === 0)) return;
-      if (!records[dk]) records[dk] = { inTime: '--:--', outTime: '--:--', advance: 0, salary: 0 };
-      records[dk].advance += adv;
-      records[dk].salary += sal;
-      localStorage.setItem('myWorkData_clean', JSON.stringify(records));
-      document.getElementById('advanceInput').value = '';
-      document.getElementById('salaryInput').value = '';
-      renderAll();
-    }
-
-    function openEdit(dk) {
-      const r = records[dk] || { inTime: '--:--', outTime: '--:--', advance: 0, salary: 0 };
-      document.getElementById('editDateKey').value = dk;
-      document.getElementById('editTitle').innerText = 'एडिट: ' + dk;
-      document.getElementById('editIn').value = r.inTime;
-      document.getElementById('editOut').value = r.outTime;
-      document.getElementById('editAdv').value = r.advance;
-      document.getElementById('editSal').value = r.salary;
-      document.getElementById('editModal').style.display = 'flex';
-    }
-    function closeEdit() { document.getElementById('editModal').style.display = 'none'; }
-    function saveEdit() {
-      const dk = document.getElementById('editDateKey').value;
-      records[dk] = {
-        inTime: document.getElementById('editIn').value || '--:--',
-        outTime: document.getElementById('editOut').value || '--:--',
-        advance: Number(document.getElementById('editAdv').value) || 0,
-        salary: Number(document.getElementById('editSal').value) || 0
-      };
-      localStorage.setItem('myWorkData_clean', JSON.stringify(records));
-      closeEdit();
-      renderAll();
-    }
-    function deleteDay(dk) {
-      if (confirm('क्या आप ' + dk + ' का फ़ोल्डर मिटाना चाहते हैं?')) {
-        delete records[dk];
-        localStorage.setItem('myWorkData_clean', JSON.stringify(records));
-        renderAll();
-      }
-    }
-
-    function getWeekStartISO(dateStr) {
-      const d = new Date(dateStr + 'T00:00:00');
-      const day = d.getDay();
-      const mon = new Date(d.setDate(d.getDate() - day + (day === 0 ? -6 : 1)));
-      return new Date(mon - mon.getTimezoneOffset() * 60000).toISOString().split('T')[0];
-    }
-
-    function formatWeekRange(monISO) {
-      const m = new Date(monISO + 'T00:00:00');
-      const s = new Date(m);
-      s.setDate(m.getDate() + 6);
-      const f = (dt) => dt.toLocaleDateString('hi-IN', { day: 'numeric', month: 'short' });
-      return f(m) + ' - ' + f(s);
-    }
-
-    function dayHTML(dk, item) {
-      let timeParts = [];
-      if (item.inTime && item.inTime !== '--:--') timeParts.push('<b>In:</b> ' + item.inTime);
-      if (item.outTime && item.outTime !== '--:--') timeParts.push('<b>Out:</b> ' + item.outTime);
-      const timeRow = timeParts.length ? '<div style="font-size:15px; font-weight:700; color:#0f172a; margin-bottom:5px;">⏰ ' + timeParts.join(' &nbsp;|&nbsp; ') + '</div>' : '';
-
-      let moneyParts = [];
-      if (item.advance > 0) moneyParts.push('💸 <b>एडवांस:</b> ₹' + item.advance);
-      if (item.salary > 0) moneyParts.push('💵 <b>सैलरी:</b> ₹' + item.salary);
-      const moneyRow = moneyParts.length ? '<div style="font-size:15px; font-weight:700; color:#0f172a; margin-bottom:6px;">' + moneyParts.join(' &nbsp;|&nbsp; ') + '</div>' : '';
-
-      return '<div class="folder-box"><div class="folder-head" onclick="this.nextElementSibling.classList.toggle(\'open\')"><span>📁 ' + dk + '</span><span style="color:#b45309">▼</span></div><div class="folder-body">' + timeRow + moneyRow + '<div class="action-row"><button class="btn-edit" onclick="openEdit(\'' + dk + '\')">✏️ एडिट</button><button class="btn-del" onclick="deleteDay(\'' + dk + '\')">🗑️ डिलीट</button></div></div></div>';
-    }
-
-    function renderAll() {
-      const sel = document.getElementById('entryDate').value || getTodayISO();
-      const cur = records[sel];
-      document.getElementById('todayInText').innerText = 'In: ' + (cur ? cur.inTime : '--:--');
-      document.getElementById('todayOutText').innerText = 'Out: ' + (cur ? cur.outTime : '--:--');
-      document.getElementById('btnInCircle').className = 'circle-btn' + (cur && cur.inTime !== '--:--' ? ' active-in' : '');
-      document.getElementById('btnOutCircle').className = 'circle-btn' + (cur && cur.outTime !== '--:--' ? ' active-out' : '');
-
-      const currWeek = getWeekStartISO(getTodayISO());
-      let cDays = 0, cAdv = 0, cSal = 0;
-      const cList = [], pWeeks = {};
-
-      Object.keys(records).sort((a, b) => b.localeCompare(a)).forEach(dk => {
-        const it = records[dk];
-        const ws = getWeekStartISO(dk);
-        if (ws === currWeek) {
-          cList.push(dk);
-          if (it.inTime !== '--:--' || it.advance > 0 || it.salary > 0) cDays++;
-          cAdv += it.advance;
-          cSal += it.salary;
-        } else {
-          if (!pWeeks[ws]) pWeeks[ws] = [];
-          pWeeks[ws].push(dk);
+    container.innerHTML = sortedDates.map((dateKey, idx) => {
+      const itemsHtml = data[dateKey].map(item => {
+        let labelHtml = "";
+        if (item.type === "in") {
+          labelHtml = `<span class="bold-in">✓ Check-In: ${item.time}</span>`;
+        } else if (item.type === "out") {
+          labelHtml = `<span class="bold-out">✓ Check-Out: ${item.time}</span>`;
+        } else if (item.type === "advance") {
+          labelHtml = `<span class="bold-adv">एडवांस: ₹${item.amount}</span>`;
+        } else if (item.type === "salary") {
+          labelHtml = `<span class="bold-sal">सैलरी: ₹${item.amount}</span>`;
         }
-      });
+        return `
+          <div class="entry-pill">
+            ${labelHtml}
+            <button class="del-entry-btn" onclick="deleteEntry('${dateKey}', ${item.id})">✕</button>
+          </div>
+        `;
+      }).join("");
 
-      const totComb = cSal > 0 ? (cSal + cAdv) : 0;
-      document.getElementById('totalDays').innerText = cDays + ' दिन';
-      document.getElementById('totalAdvance').innerText = '₹' + cAdv;
-      document.getElementById('totalSalary').innerText = '₹' + totComb;
-
-      document.getElementById('currentWeekFolders').innerHTML = cList.map(dk => dayHTML(dk, records[dk])).join('');
-
-      const pKeys = Object.keys(pWeeks).sort((a, b) => b.localeCompare(a));
-      document.getElementById('pastWeeksFolders').innerHTML = pKeys.map(wk => {
-        let wAdv = 0, wSal = 0, wDays = 0;
-        pWeeks[wk].forEach(dk => {
-          const r = records[dk];
-          if (r.inTime !== '--:--' || r.advance > 0 || r.salary > 0) wDays++;
-          wAdv += r.advance;
-          wSal += r.salary;
-        });
-        const wTot = wSal > 0 ? (wSal + wAdv) : wAdv;
-        const inner = pWeeks[wk].map(dk => dayHTML(dk, records[dk])).join('');
-        return '<div class="folder-box"><div class="folder-head week-head" onclick="this.nextElementSibling.classList.toggle(\'open\')"><span>🗂️ ' + formatWeekRange(wk) + ' (' + wDays + ' दिन)</span><span>₹' + wTot + ' ▼</span></div><div class="folder-body"><div style="font-weight:bold;color:#b45309;margin-bottom:6px">कुल सैलरी: ₹' + wTot + ' (एडवांस ₹' + wAdv + ' + सैलरी ₹' + wSal + ')</div>' + inner + '</div></div>';
-      }).join('');
-    }
-    renderAll();
-  </script>
+      return `
+        <div class="folder-box">
+          <div class="folder-head" onclick="document.getElementById('f_${idx}').classList.toggle('open')">
+            <span>📁 ${dateKey}</span>
+            <span>▼</span>
+          </div>
+          <div class="folder-content ${idx === 0 ? "open" : ""}" id="f_${idx}">
+            ${itemsHtml}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+</script>
 </body>
 </html>
-    
