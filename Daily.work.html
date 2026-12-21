@@ -610,25 +610,31 @@
       alert('Memo photo saved to your Gallery / Downloads!');
     };
 
-        shareWhatsAppBtn.onclick = () => {
+            shareWhatsAppBtn.onclick = () => {
       const fileName = 'Memo_' + (activeShareDate || 'Slip') + '.jpg';
       memoCanvas.toBlob(async (blob) => {
-        if (blob) {
-          const file = new File([blob], fileName, { type: 'image/jpeg' });
-          if (navigator.share) {
-            try {
-              await navigator.share({
-                files: [file],
-                title: 'My Work Memo',
-                text: 'Style: ' + (activeShareRecord ? activeShareRecord.styleNumber : '')
-              });
-              return;
-            } catch (err) {}
-          }
+        if (blob && navigator.share) {
+          try {
+            const file = new File([blob], fileName, { type: 'image/jpeg' });
+            await navigator.share({
+              files: [file],
+              title: 'My Work Memo'
+            });
+            return;
+          } catch (err) {}
         }
-        alert('कृपया इस डिवाइस में Save Photo to Gallery बटन का उपयोग करें।');
+        const rec = activeShareRecord || {};
+        let msg = '*MY WORK MEMO*\nDate: ' + (activeShareDate || '') + '\nStyle: ' + (rec.styleNumber || '') + '\n';
+        if (rec.rows) {
+          rec.rows.forEach(r => {
+            msg += 'Rate: ' + r.rate + ' | Cut: ' + r.cut + ' | Size: ' + r.size + ' | Pcs: ' + r.piece + '\n';
+          });
+        }
+        msg += '*Total Pcs: ' + (rec.totalPieces || 0) + ' | Amount: ₹' + (rec.totalAmount || 0) + '*';
+        window.location.href = 'whatsapp://send?text=' + encodeURIComponent(msg);
       }, 'image/jpeg', 0.9);
     };
+
 
     window.deleteHistoryEntry = function(dateKey, entryId) {
       if (!confirm('Delete this saved memo?')) return;
