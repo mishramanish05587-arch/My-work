@@ -649,7 +649,8 @@
         const rows = (r.rows || []).map(x => '<tr><td>' + x.rate + '</td><td>' + x.cut + '</td><td>' + x.size + '</td><td>' + x.piece + '</td></tr>').join('');
         htmlDoc += '<div class="box">' + imgTag + '<b>Date:</b> ' + item.dateKey + '<br><b>Style:</b> ' + r.styleNumber + '<br><b>Total Pcs:</b> ' + r.totalPieces + ' | <b>Amount:</b> ₹' + (r.totalAmount || 0) + '<table><tr><th>RATE</th><th>CUT</th><th>SIZE</th><th>PIECE</th></tr>' + rows + '</table></div>';
       });
-      htmlDoc += '<script>window.print();<\/script></body></html>';
+            htmlDoc += '<' + 'script>window.print();<' + '/script></body></html>';
+
       const w = window.open('', '_blank');
       if (w) { w.document.write(htmlDoc); w.document.close(); }
       else { alert('कृपया इसे Chrome ब्राउज़र में खोलकर Save as PDF करें।'); }
