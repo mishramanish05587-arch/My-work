@@ -666,18 +666,17 @@
       window.location.href = 'whatsapp://send?text=' + encodeURIComponent(fullText);
     }
 
-         function saveSelectedToStorage() {
+              function saveSelectedToStorage() {
       const list = getCheckedMemos();
       if (!list.length) return alert('कृपया Storage में सेव करने के लिए पर्चियों पर टिक लगाएं!');
-            htmlDoc += '<' + '/body><' + '/html>';
-
+      let htmlDoc = '<!DOCTYPE html><' + 'html><' + 'head><meta charset="UTF-8"><' + 'style>body{font-family:sans-serif;padding:12px;} .box{border:1.5px solid #1e40af;border-radius:8px;padding:10px;margin-bottom:12px;} table{width:100%;border-collapse:collapse;margin-top:6px;text-align:center;font-size:12px;} th{background:#1e40af;color:white;padding:5px;} td{border:1px solid #cbd5e1;padding:5px;}<' + '/style><' + '/head><' + 'body><h3>My Work - Saved Memos</h3>';
       list.forEach(item => {
         const r = item.rec;
         const imgTag = r.logo ? '<img src="' + r.logo + '" style="width:48px;height:48px;border-radius:6px;float:right;">' : '';
         const rows = (r.rows || new Array()).map(x => '<tr><td>' + x.rate + '</td><td>' + x.cut + '</td><td>' + x.size + '</td><td>' + x.piece + '</td></tr>').join('');
         htmlDoc += '<div class="box">' + imgTag + '<b>Date:</b> ' + item.dateKey + '<br><b>Style:</b> ' + r.styleNumber + '<br><b>Total Pcs:</b> ' + r.totalPieces + ' | <b>Amount:</b> ₹' + (r.totalAmount || 0) + '<table><tr><th>RATE</th><th>CUT</th><th>SIZE</th><th>PIECE</th></tr>' + rows + '</table></div>';
       });
-      htmlDoc += '</body></html>';
+      htmlDoc += '<' + '/body><' + '/html>';
 
       const blob = new Blob([htmlDoc], { type: 'text/html' });
       const file = new File([blob], 'MyWork_Memos_' + Date.now() + '.html', { type: 'text/html' });
@@ -690,6 +689,7 @@
         a.click();
       }
     }
+
 
      
     window.deleteHistoryEntry = function(dateKey, id) {
