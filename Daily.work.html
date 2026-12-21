@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>MY WORK - Daily Work</title>
-    
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     :root {
       --primary: #065f46;
@@ -660,155 +660,68 @@
 
     document.getElementById("slipModal").classList.add("active");
   }
-  async function shareMemoImage() {
+
+    async function shareMemoImage() {
+    const slipEl = document.getElementById("slipCaptureArea");
     const btn = document.getElementById("systemShareBtn");
     const originalText = btn.textContent;
-    btn.textContent = "Wait...";
+    btn.disabled = true;
+    btn.textContent = "Please wait...";
 
     try {
-      const dateTimeText = document.getElementById("slipDateTime").textContent;
-      const styleNum = document.getElementById("slipStyleNumber").textContent || "---";
-      const totPcs = document.getElementById("slipTotalPcs").textContent || "0";
-      const totAmt = document.getElementById("slipTotalAmt").textContent || "0";
-      const logoImg = document.getElementById("slipLogoImg");
-
-      const rows = [];
-      document.querySelectorAll("#slipTableBody tr").forEach(tr => {
-        const tds = tr.querySelectorAll("td");
-        if (tds.length === 4) {
-          rows.push([tds[0].textContent, tds[1].textContent, tds[2].textContent, tds[3].textContent]);
-        }
-      });
-
-      const W = 720;
-      const rowH = 54;
-      const headerH = 225;
-      const footerH = 70;
-      const H = headerH + (rows.length + 1) * rowH + footerH + 30;
-
-      const canvas = document.createElement("canvas");
-      canvas.width = W;
-      canvas.height = H;
-      const ctx = canvas.getContext("2d");
-
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, W, H);
-
-      ctx.strokeStyle = "#065f46";
-      ctx.lineWidth = 4;
-      ctx.strokeRect(10, 10, W - 20, H - 20);
-
-      ctx.fillStyle = "#064e3b";
-      ctx.fillRect(10, 10, W - 20, 52);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 20px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(dateTimeText, W / 2, 43);
-
-      ctx.fillStyle = "#ecfdf5";
-      ctx.fillRect(12, 62, W - 24, 150);
-
-      ctx.textAlign = "left";
-      ctx.fillStyle = "#064e3b";
-      ctx.font = "bold 32px sans-serif";
-      ctx.fillText("MY WORK", 32, 110);
-
-      ctx.fillStyle = "#059669";
-      ctx.font = "bold 18px sans-serif";
-      ctx.fillText("STYLE NUMBER:", 32, 148);
-
-      ctx.fillStyle = "#111827";
-      ctx.font = "bold 24px sans-serif";
-      ctx.fillText(styleNum, 32, 182);
-
-      if (logoImg && logoImg.src && logoImg.style.display !== "none" && logoImg.complete) {
-        ctx.drawImage(logoImg, W - 150, 78, 116, 116);
-        ctx.strokeStyle = "#059669";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(W - 150, 78, 116, 116);
+      if (typeof html2canvas !== "function") {
+        throw new Error("Image library could not be loaded. Please open the app with an internet connection.");
       }
-      let y = 212;
-          const cols = new Array(140, 220, 160, 176);
 
-      const headers = ["RATE", "CUT NUMBER", "SIZE", "PIECE"];
-      let x = 12;
-
-      ctx.fillStyle = "#065f46";
-      ctx.fillRect(12, y, W - 24, rowH);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 20px sans-serif";
-      ctx.textAlign = "center";
-
-      headers.forEach((h, i) => {
-        ctx.fillText(h, x + cols[i] / 2, y + 34);
-        x += cols[i];
+      const canvas = await html2canvas(slipEl, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: false,
+        backgroundColor: "#ffffff",
+        logging: false
       });
 
-      y += rowH;
-      rows.forEach(r => {
-        x = 12;
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(12, y, W - 24, rowH);
-        ctx.strokeStyle = "#d1d5db";
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(12, y, W - 24, rowH);
-
-        ctx.fillStyle = "#1f2937";
-        ctx.font = "bold 21px sans-serif";
-        r.forEach((val, i) => {
-          ctx.fillText(val, x + cols[i] / 2, y + 35);
-          if (i < 3) {
-            ctx.beginPath();
-            ctx.moveTo(x + cols[i], y);
-            ctx.lineTo(x + cols[i], y + rowH);
-            ctx.stroke();
-          }
-          x += cols[i];
-        });
-        y += rowH;
+      const blob = await new Promise((resolve, reject) => {
+        canvas.toBlob(result => {
+          if (result) resolve(result);
+          else reject(new Error("Could not create the memo image."));
+        }, "image/png");
       });
 
-      ctx.fillStyle = "#f9fafb";
-      ctx.fillRect(12, y, W - 24, footerH);
-      ctx.strokeStyle = "#065f46";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(12, y, W - 24, footerH);
+      const styleNum = (document.getElementById("slipStyleNumber").textContent || "Memo")
+        .replace(/[^a-z0-9_-]/gi, "_");
+      const fileName = `MY_WORK_Memo_${styleNum}.png`;
+      const file = new File([blob], fileName, { type: "image/png" });
 
-      ctx.font = "bold 23px sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillStyle = "#dc2626";
-      ctx.fillText("TOTAL PIECE: " + totPcs, 30, y + 43);
-
-      ctx.textAlign = "right";
-      ctx.fillStyle = "#059669";
-      ctx.fillText("TOTAL AMOUNT: " + totAmt, W - 30, y + 43);
-
-            const dataUrl = canvas.toDataURL("image/png");
-
-      canvas.toBlob(async function(blob) {
-        const file = new File([blob], "Memo_" + styleNum + ".png", { type: "image/png" });
-        btn.textContent = originalText;
-
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file]
-          });
-        } else if (window.median && window.median.share) {
-          window.median.share.sharePage({ url: dataUrl });
-        } else {
-          const a = document.createElement("a");
-          a.href = dataUrl;
-          a.download = "Memo_" + styleNum + ".png";
-          a.click();
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: "MY WORK Memo", text: "MY WORK Memo" });
+          return;
+        } catch (shareError) {
+          if (shareError && shareError.name === "AbortError") return;
+          console.warn("Direct sharing failed; offering image download.", shareError);
         }
-      }, "image/png");
+      }
+
+      // Fallback: download the PNG so it can be attached in WhatsApp manually.
+      const imageUrl = URL.createObjectURL(blob);
+      const downloadLink = document.createElement("a");
+      downloadLink.href = imageUrl;
+      downloadLink.download = fileName;
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      downloadLink.remove();
+      setTimeout(() => URL.revokeObjectURL(imageUrl), 30000);
+      alert("पर्ची की PNG फाइल Chrome के Downloads फोल्डर में डाउनलोड की गई है। यह जरूरी नहीं कि Gallery में दिखे। WhatsApp में 📎 दबाएँ → Document चुनें → Downloads में जाकर MY_WORK_Memo वाली PNG फाइल चुनें।");
 
     } catch (err) {
+      console.error("Memo sharing error:", err);
+      alert("पर्ची की फोटो नहीं बन पाई। इंटरनेट चालू करके Chrome में दोबारा कोशिश करें।\n" + (err.message || ""));
+    } finally {
+      btn.disabled = false;
       btn.textContent = originalText;
-      alert("Error: " + err.message);
     }
   }
-   
   setLiveDate();
   renderHeader();
   addRow();
