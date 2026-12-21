@@ -1,633 +1,699 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Work - Style & Rate Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MY WORK - Daily Work</title>
+  <script src="https://cloudflare.com"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-    body { background: #e2e8f0; color: #1e293b; padding: 10px; display: flex; justify-content: center; }
-    .app-container { width: 100%; max-width: 600px; background: #ffffff; border-radius: 12px; box-shadow: 0 4px 15px rgba(30, 64, 175, 0.12); overflow: hidden; padding-bottom: 18px; }
-    .date-bar { background: #1e40af; color: #ffffff; text-align: center; padding: 9px; font-size: 13px; font-weight: bold; letter-spacing: 0.5px; }
-    .header { display: flex; justify-content: space-between; align-items: center; padding: 14px; background: #eff6ff; border-bottom: 2px solid #bfdbfe; gap: 10px; }
-    .style-info { flex: 1; }
-    .my-work-title { font-size: 21px; font-weight: 900; color: #1e3a8a; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 6px; }
-    .style-label { font-size: 11px; font-weight: bold; color: #1d4ed8; text-transform: uppercase; }
-    .style-value { font-size: 16px; font-weight: 700; color: #0f172a; margin-top: 2px; word-break: break-word; }
-    .logo-box { width: 115px; height: 115px; border: 2px dashed #3b82f6; border-radius: 10px; background: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; flex-shrink: 0; }
-    .logo-box img { width: 100%; height: 100%; object-fit: cover; }
-    .logo-placeholder { font-size: 14px; font-weight: bold; color: #1d4ed8; }
-    .logo-subtext { font-size: 10px; color: #64748b; margin-top: 4px; }
-    .table-wrapper { padding: 12px; }
-    table { width: 100%; border-collapse: collapse; }
-    th { background: #1d4ed8; color: #ffffff; font-size: 12px; text-transform: uppercase; padding: 10px 4px; border: 1px solid #1e40af; }
-    th.rate-th { cursor: pointer; background: #1e3a8a; text-decoration: underline; }
-    td { border: 1px solid #93c5fd; padding: 2px; }
-    td input { width: 100%; border: none; outline: none; padding: 8px 2px; font-size: 14px; text-align: center; background: transparent; font-weight: 700; color: #0f172a; }
-    .summary-box { display: flex; justify-content: space-between; background: #eff6ff; border: 1px solid #93c5fd; border-top: none; padding: 10px 12px; font-weight: bold; }
-    .summary-item { font-size: 14px; color: #1e3a8a; }
-    .summary-val-pcs { color: #15803d; font-size: 17px; font-weight: 800; }
-    .summary-val-amt { color: #b91c1c; font-size: 17px; font-weight: 800; }
-    .action-bar { display: flex; justify-content: space-between; padding: 0 12px; margin-top: 10px; }
-    .btn { padding: 12px 24px; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; color: #fff; }
-    .btn-history { background: #1e40af; }
-    .btn-save { background: #16a34a; }
-    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 1000; justify-content: center; align-items: center; padding: 14px; }
+    :root {
+      --primary: #065f46;
+      --primary-dark: #064e3b;
+      --primary-light: #ecfdf5;
+      --accent: #059669;
+      --danger: #dc2626;
+      --text-dark: #1f2937;
+      --text-muted: #6b7280;
+      --bg-page: #f3f6f4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-dark);
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(6, 95, 70, 0.12);
+      overflow: hidden;
+      border: 1px solid #e5e7eb;
+    }
+
+    .top-bar {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #ffffff;
+      text-align: center;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .header-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px;
+      background: linear-gradient(to bottom, #ffffff, var(--primary-light));
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .brand-info { flex: 1; padding-right: 10px; cursor: pointer; }
+    .brand-title { font-size: 22px; font-weight: 800; color: var(--primary-dark); margin-bottom: 4px; }
+    .style-label { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; }
+    .style-value { font-size: 15px; font-weight: 700; color: var(--text-dark); margin-top: 2px; word-break: break-word; }
+
+    .logo-box {
+      width: 92px;
+      height: 92px;
+      border: 2px dashed #34d399;
+      border-radius: 14px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      text-align: center;
+      padding: 4px;
+    }
+
+    .logo-box img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+    .logo-placeholder-title { font-size: 13px; font-weight: 700; color: var(--primary); }
+    .logo-placeholder-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .table-wrapper { padding: 14px 12px 6px 12px; }
+    table { width: 100%; border-collapse: collapse; border-radius: 10px; overflow: hidden; border: 1px solid #d1d5db; }
+    th { background-color: var(--primary); color: #ffffff; font-size: 11.5px; font-weight: 700; padding: 10px 4px; text-align: center; }
+    th.rate-header { background-color: var(--primary-dark); cursor: pointer; text-decoration: underline; }
+    td { border: 1px solid #e5e7eb; padding: 0; background: #ffffff; }
+    td input { width: 100%; border: none; outline: none; text-align: center; padding: 10px 4px; font-size: 14px; font-weight: 600; color: var(--text-dark); background: transparent; }
+    td input:focus { background-color: var(--primary-light); }
+
+    .totals-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f9fafb;
+      border: 1px solid #d1d5db;
+      border-top: none;
+      padding: 10px 12px;
+      border-radius: 0 0 10px 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    /* Total Piece Red & Total Amount Green */
+    .total-pcs { color: #dc2626; }
+    .total-amt { color: #059669; }
+
+    .bottom-actions { display: flex; justify-content: space-between; gap: 12px; padding: 16px 14px 20px 14px; }
+    .btn { border: none; border-radius: 10px; padding: 12px 20px; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-history { background-color: #1f2937; color: #ffffff; flex: 1; }
+    .btn-save { background-color: var(--accent); color: #ffffff; flex: 1; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25); }
+    /* Modals */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.65);
+      backdrop-filter: blur(2px);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+      padding: 14px;
+    }
+
     .modal-overlay.active { display: flex; }
-    .modal-box { background: #fff; width: 100%; max-width: 480px; max-height: 88vh; border-radius: 12px; padding: 18px; overflow-y: auto; }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #dbeafe; padding-bottom: 10px; margin-bottom: 14px; }
-    .modal-title { font-size: 18px; font-weight: bold; color: #1e40af; }
-    .close-btn { background: #dbeafe; color: #1e40af; border: none; width: 30px; height: 30px; border-radius: 50%; font-weight: bold; cursor: pointer; }
+
+    .modal-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 16px;
+      padding: 18px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e5e7eb;
+      margin-bottom: 14px;
+    }
+
+    .modal-title { font-size: 18px; font-weight: 800; color: var(--primary-dark); }
+    .close-btn { width: 32px; height: 32px; border-radius: 50%; border: none; background: #f3f4f6; color: #374151; font-size: 18px; font-weight: 700; cursor: pointer; }
+
+    /* Admin Form */
     .form-group { margin-bottom: 14px; }
-    .form-group label { display: block; font-size: 12px; font-weight: bold; color: #1e40af; margin-bottom: 6px; text-transform: uppercase; }
-    .form-group input { width: 100%; padding: 10px; border: 1px solid #93c5fd; border-radius: 8px; font-size: 15px; }
-    .btn-primary { width: 100%; background: #1d4ed8; color: #fff; padding: 12px; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 8px; }
-    .btn-whatsapp { width: 100%; background: #16a34a; color: #fff; padding: 12px; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 8px; }
-    .folder-card { border: 1px solid #93c5fd; border-radius: 8px; margin-bottom: 10px; overflow: hidden; }
-    .folder-header { background: #eff6ff; color: #1e3a8a; padding: 12px; font-weight: bold; font-size: 14px; cursor: pointer; display: flex; justify-content: space-between; }
-    .folder-content { display: none; padding: 10px; background: #fff; border-top: 1px solid #dbeafe; }
-    .folder-content.open { display: block; }
-    .saved-entry { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; margin-bottom: 12px; background: #f8fafc; }
-    .saved-entry:last-child { margin-bottom: 0; }
-    .entry-header-box { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
-    .entry-thumb { width: 52px; height: 52px; border-radius: 6px; object-fit: cover; border: 1px solid #93c5fd; background: #fff; }
-    .entry-meta { flex: 1; font-size: 12px; }
-    .entry-actions { display: flex; gap: 5px; }
-    .edit-btn { background: #1d4ed8; color: #fff; border: none; padding: 6px 9px; border-radius: 5px; font-size: 11px; font-weight: bold; cursor: pointer; }
-    .share-btn { background: #16a34a; color: #fff; border: none; padding: 6px 9px; border-radius: 5px; font-size: 11px; font-weight: bold; cursor: pointer; }
-    .delete-btn { background: #ef4444; color: #fff; border: none; padding: 6px 9px; border-radius: 5px; font-size: 11px; font-weight: bold; cursor: pointer; }
-    .mini-table { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 11px; background: #fff; }
-    .mini-table th, .mini-table td { border: 1px solid #94a3b8; padding: 4px; text-align: center; }
-    .mini-table th { background: #1d4ed8; color: #fff; }
+    .form-label { display: block; font-size: 11.5px; font-weight: 700; color: var(--primary); margin-bottom: 6px; text-transform: uppercase; }
+    .form-input { width: 100%; padding: 11px 12px; border: 1.5px solid #d1d5db; border-radius: 10px; font-size: 14px; outline: none; }
+    .form-input:focus { border-color: var(--accent); }
+    .file-box { border: 1.5px solid #d1d5db; border-radius: 10px; padding: 10px; background: #f9fafb; }
+    .btn-full { width: 100%; background: var(--primary); color: #ffffff; padding: 13px; font-size: 15px; margin-top: 4px; }
+
+    /* History Folders */
+    .folder-card { border: 1px solid #d1fae5; border-radius: 12px; margin-bottom: 12px; overflow: hidden; background: #ffffff; }
+    .folder-header { background: var(--primary-light); padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 700; font-size: 14px; color: var(--primary-dark); }
+    .folder-body { display: none; padding: 10px; background: #f9fafb; }
+    .folder-body.open { display: block; }
+
+    .history-item { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+    .history-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .history-thumb { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; border: 1px solid #d1d5db; background: #f3f4f6; }
+    .history-meta { flex: 1; }
+    .history-style { font-size: 14px; font-weight: 800; color: var(--primary-dark); }
+    .history-summary { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .txt-red { color: #dc2626; font-weight: 800; }
+    .txt-green { color: #059669; font-weight: 800; }
+
+    .item-actions { display: flex; gap: 6px; margin-bottom: 8px; }
+    .mini-btn { border: none; border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 700; color: #ffffff; cursor: pointer; }
+    .mini-edit { background: #0284c7; }
+    .mini-share { background: var(--accent); }
+    .mini-del { background: var(--danger); }
+
+    .mini-table th { padding: 6px 4px; font-size: 11px; }
+    .mini-table td { padding: 5px 4px; text-align: center; font-size: 12px; font-weight: 600; }
+
+    /* Memo Slip Preview */
+    #slipCaptureArea { background: #ffffff; border: 1.5px solid var(--primary); border-radius: 12px; overflow: hidden; }
+    .slip-top-bar { background: var(--primary-dark); color: #ffffff; text-align: center; padding: 8px; font-size: 11.5px; font-weight: 700; }
+    .slip-header { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--primary-light); border-bottom: 1px solid #d1fae5; }
+    .slip-logo { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; border: 1px solid #a7f3d0; }
+    .slip-table th { padding: 7px 4px; font-size: 11px; }
+    .slip-table td { padding: 6px 4px; text-align: center; font-size: 12px; font-weight: 700; }
+
+    .share-action-wrap { display: flex; justify-content: center; margin-top: 16px; }
+    .btn-compact-share {
+      background-color: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 28px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+    }
   </style>
 </head>
 <body>
-  <div class="app-container">
-    <div class="date-bar" id="liveDateBar">Loading Date...</div>
 
-    <div class="header">
-      <div class="style-info">
-        <div class="my-work-title">MY WORK</div>
-        <div class="style-label">Style Number</div>
-        <div class="style-value" id="displayStyleNumber">---</div>
-      </div>
+<div class="app-container">
+  <div class="top-bar" id="liveDateBar">Date: Tue, 22 Dec 2026</div>
 
-      <div class="logo-box" id="logoClickArea" title="Click to open Admin Panel">
-        <span class="logo-placeholder" id="logoText">LOGO</span>
-        <span class="logo-subtext" id="logoSubtext">Tap to Add</span>
-        <img id="logoPreviewImg" src="" alt="Work Logo" style="display: none;" />
+  <div class="header-section">
+    <div class="brand-info" onclick="openAdminModal()">
+      <div class="brand-title">MY WORK</div>
+      <div class="style-label">STYLE NUMBER</div>
+      <div class="style-value" id="displayStyleNumber">---</div>
+    </div>
+    <div class="logo-box" id="logoContainer" onclick="openAdminModal()">
+      <div class="logo-placeholder-title">LOGO</div>
+      <div class="logo-placeholder-sub">Tap to Add</div>
+    </div>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th class="rate-header" onclick="setBulkRate()">RATE ✎</th>
+          <th>CUT NUMBER</th>
+          <th>SIZE</th>
+          <th>PIECE</th>
+        </tr>
+      </thead>
+      <tbody id="workTableBody"></tbody>
+    </table>
+    <div class="totals-bar">
+      <div class="total-pcs">TOTAL PIECE: <span id="totalPieceDisplay">0</span></div>
+      <div class="total-amt">TOTAL AMOUNT: <span id="totalAmountDisplay">0</span></div>
+    </div>
+  </div>
+
+  <div class="bottom-actions">
+    <button class="btn btn-history" onclick="openHistoryModal()">History</button>
+    <button class="btn btn-save" onclick="saveCurrentEntry()">Save</button>
+  </div>
+</div>
+
+<!-- Admin Modal -->
+<div class="modal-overlay" id="adminModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title">Admin Panel</div>
+      <button class="close-btn" onclick="closeModal('adminModal')">&times;</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">STYLE NUMBER</label>
+      <input type="text" id="inputStyleNumber" class="form-input" placeholder="Enter Style Number" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">UPLOAD WORK PHOTO / LOGO</label>
+      <div class="file-box">
+        <input type="file" id="inputLogoFile" accept="image/*" />
       </div>
     </div>
+    <button class="btn btn-full" onclick="updateHeaderInfo()">Update Header</button>
+  </div>
+</div>
 
-    <div class="table-wrapper">
-      <table>
+<!-- History Modal -->
+<div class="modal-overlay" id="historyModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title">Saved History Folders</div>
+      <button class="close-btn" onclick="closeModal('historyModal')">&times;</button>
+    </div>
+    <div id="historyFoldersContainer"></div>
+  </div>
+</div>
+
+<!-- Memo Slip Preview Modal -->
+<div class="modal-overlay" id="slipModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title">Memo Slip Preview</div>
+      <button class="close-btn" onclick="closeModal('slipModal')">&times;</button>
+    </div>
+
+    <div id="slipCaptureArea">
+      <div class="slip-top-bar" id="slipDateTime">DATE: 22-12-2026 | TIME: 01:20 AM</div>
+      <div class="slip-header">
+        <div>
+          <div style="font-size:16px;font-weight:800;color:#064e3b;">MY WORK</div>
+          <div style="font-size:10px;font-weight:700;color:#059669;margin-top:4px;">STYLE NUMBER:</div>
+          <div style="font-size:14px;font-weight:800;color:#111827;" id="slipStyleNumber">---</div>
+        </div>
+        <img id="slipLogoImg" class="slip-logo" src="" alt="Logo" />
+      </div>
+      <table class="slip-table">
         <thead>
           <tr>
-            <th class="rate-th" id="rateHeaderClick" style="width: 22%;" title="Tap to Set Rate">Rate ✎</th>
-            <th style="width: 28%;">Cut Number</th>
-            <th style="width: 24%;">Size</th>
-            <th style="width: 26%;">Piece</th>
+            <th>RATE</th>
+            <th>CUT NUMBER</th>
+            <th>SIZE</th>
+            <th>PIECE</th>
           </tr>
         </thead>
-        <tbody id="entryTableBody"></tbody>
+        <tbody id="slipTableBody"></tbody>
       </table>
-
-      <div class="summary-box">
-        <div class="summary-item">TOTAL PIECE: <span class="summary-val-pcs" id="totalPieceDisplay">0</span></div>
-        <div class="summary-item">TOTAL AMOUNT: <span class="summary-val-amt" id="totalAmountDisplay">0</span></div>
+      <div class="totals-bar" style="border:none; border-top:1px solid #d1d5db; border-radius:0;">
+        <div class="total-pcs">TOTAL PIECE: <span id="slipTotalPcs">0</span></div>
+        <div class="total-amt">TOTAL AMOUNT: <span id="slipTotalAmt">0</span></div>
       </div>
     </div>
 
-    <div class="action-bar">
-      <button class="btn btn-history" id="openHistoryBtn">History</button>
-      <button class="btn btn-save" id="saveDataBtn">Save</button>
+    <div class="share-action-wrap">
+      <button class="btn-compact-share" id="systemShareBtn" onclick="shareMemoImage()">Share</button>
     </div>
   </div>
+</div>
+<script>
+  let currentLogoBase64 = localStorage.getItem("mw_logo") || "";
+  let currentStyle = localStorage.getItem("mw_style") || "---";
+  let editingRecordId = null;
 
-  <!-- Rate Input Modal (Opens on single click on RATE) -->
-  <div class="modal-overlay" id="rateModal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <div class="modal-title">Set Piece Rate</div>
-        <button class="close-btn" id="closeRateBtn">&times;</button>
-      </div>
-      <div class="form-group">
-        <label>Enter Rate (Per Piece)</label>
-        <input type="number" id="globalRateInput" placeholder="e.g. 15" step="any" />
-      </div>
-      <button class="btn-primary" id="applyRateBtn">Apply Rate</button>
-    </div>
-  </div>
+  function setLiveDate() {
+    const now = new Date();
+    const options = { weekday: "short", day: "2-digit", month: "short", year: "numeric" };
+    document.getElementById("liveDateBar").textContent = "Date: " + now.toLocaleDateString("en-GB", options);
+  }
 
-  <!-- Admin Panel -->
-  <div class="modal-overlay" id="adminModal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <div class="modal-title">Admin Panel</div>
-        <button class="close-btn" id="closeAdminBtn">&times;</button>
-      </div>
-      <div class="form-group">
-        <label>Style Number</label>
-        <input type="text" id="adminStyleInput" placeholder="Enter Style Number" />
-      </div>
-      <div class="form-group">
-        <label>Upload Work Photo / Logo</label>
-        <input type="file" id="adminLogoInput" accept="image/*" />
-      </div>
-      <button class="btn-primary" id="applyAdminBtn">Update Header</button>
-    </div>
-  </div>
-
-  <!-- History Panel -->
-  <div class="modal-overlay" id="historyModal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <div class="modal-title">Saved History Folders</div>
-        <button class="close-btn" id="closeHistoryBtn">&times;</button>
-      </div>
-      <div id="historyContainer"></div>
-    </div>
-  </div>
-
-  <!-- Clean Share & Save Photo Box -->
-  <div class="modal-overlay" id="shareModal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <div class="modal-title">Memo Slip Preview</div>
-        <button class="close-btn" id="closeShareBtn">&times;</button>
-      </div>
-
-      <div style="text-align: center; margin: 8px 0;">
-        <canvas id="memoCanvas" style="max-width: 100%; border: 1px solid #cbd5e1; border-radius: 6px;"></canvas>
-      </div>
-
-      <button class="btn-whatsapp" id="shareWhatsAppBtn">Share Memo on WhatsApp</button>
-      <button class="btn-primary" id="downloadGalleryBtn">Save Photo to Gallery</button>
-    </div>
-  </div>
-  <script>
-    const liveDateBar = document.getElementById('liveDateBar');
-    const displayStyleNumber = document.getElementById('displayStyleNumber');
-    const logoClickArea = document.getElementById('logoClickArea');
-    const logoText = document.getElementById('logoText');
-    const logoSubtext = document.getElementById('logoSubtext');
-    const logoPreviewImg = document.getElementById('logoPreviewImg');
-    const entryTableBody = document.getElementById('entryTableBody');
-    const totalPieceDisplay = document.getElementById('totalPieceDisplay');
-    const totalAmountDisplay = document.getElementById('totalAmountDisplay');
-
-    const rateHeaderClick = document.getElementById('rateHeaderClick');
-    const rateModal = document.getElementById('rateModal');
-    const closeRateBtn = document.getElementById('closeRateBtn');
-    const globalRateInput = document.getElementById('globalRateInput');
-    const applyRateBtn = document.getElementById('applyRateBtn');
-
-    const adminModal = document.getElementById('adminModal');
-    const closeAdminBtn = document.getElementById('closeAdminBtn');
-    const adminStyleInput = document.getElementById('adminStyleInput');
-    const adminLogoInput = document.getElementById('adminLogoInput');
-    const applyAdminBtn = document.getElementById('applyAdminBtn');
-
-    const openHistoryBtn = document.getElementById('openHistoryBtn');
-    const historyModal = document.getElementById('historyModal');
-    const closeHistoryBtn = document.getElementById('closeHistoryBtn');
-    const historyContainer = document.getElementById('historyContainer');
-    const saveDataBtn = document.getElementById('saveDataBtn');
-
-    const shareModal = document.getElementById('shareModal');
-    const closeShareBtn = document.getElementById('closeShareBtn');
-    const memoCanvas = document.getElementById('memoCanvas');
-    const shareWhatsAppBtn = document.getElementById('shareWhatsAppBtn');
-    const downloadGalleryBtn = document.getElementById('downloadGalleryBtn');
-
-    let currentLogoBase64 = '';
-    let currentStyleNumber = '';
-    let defaultRate = '';
-    let activeShareRecord = null;
-    let activeShareDate = '';
-    let editingRecordInfo = null;
-
-    function getFolderDateKey() {
-      const d = new Date();
-      return String(d.getDate()).padStart(2, '0') + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + d.getFullYear();
+  function renderHeader() {
+    document.getElementById("displayStyleNumber").textContent = currentStyle || "---";
+    const logoBox = document.getElementById("logoContainer");
+    if (currentLogoBase64) {
+      logoBox.innerHTML = `<img src="${currentLogoBase64}" alt="Logo" />`;
+    } else {
+      logoBox.innerHTML = `<div class="logo-placeholder-title">LOGO</div><div class="logo-placeholder-sub">Tap to Add</div>`;
     }
+  }
 
-    function updateDateDisplay() {
-      const d = new Date();
-      liveDateBar.textContent = 'Date: ' + d.toLocaleDateString('en-GB', { weekday: 'short', year: 'numeric', month: 'short', day: '2-digit' });
-    }
-    updateDateDisplay();
-    setInterval(updateDateDisplay, 60000);
+  function addRow(rate = "", cut = "", size = "", piece = "") {
+    const tbody = document.getElementById("workTableBody");
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><input type="number" step="any" class="inp-rate" placeholder="0" value="${rate}" oninput="handleInput(this)" /></td>
+      <td><input type="text" class="inp-cut" placeholder="-" value="${cut}" oninput="handleInput(this)" /></td>
+      <td><input type="text" class="inp-size" placeholder="-" value="${size}" oninput="handleInput(this)" /></td>
+      <td><input type="number" class="inp-piece" placeholder="0" value="${piece}" oninput="handleInput(this)" /></td>
+    `;
+    tbody.appendChild(tr);
+  }
 
-    function renderHeader() {
-      displayStyleNumber.textContent = currentStyleNumber || '---';
-      adminStyleInput.value = currentStyleNumber;
-      if (currentLogoBase64) {
-        logoPreviewImg.src = currentLogoBase64;
-        logoPreviewImg.style.display = 'block';
-        logoText.style.display = 'none';
-        logoSubtext.style.display = 'none';
-      } else {
-        logoPreviewImg.src = '';
-        logoPreviewImg.style.display = 'none';
-        logoText.style.display = 'block';
-        logoSubtext.style.display = 'block';
+  // ऑटोमेटिक अप-डाउन कॉलम और लाइव कैलकुलेशन
+  function handleInput(el) {
+    calculateTotals();
+    const tbody = document.getElementById("workTableBody");
+    const rows = Array.from(tbody.querySelectorAll("tr"));
+
+    // अगर बीच की कोई लाइन पूरी तरह खाली हो जाए (सिर्फ Rate को छोड़कर), तो उसे ऑटोमेटिक हटा दें
+    for (let i = 0; i < rows.length - 1; i++) {
+      const cut = rows[i].querySelector(".inp-cut").value.trim();
+      const size = rows[i].querySelector(".inp-size").value.trim();
+      const piece = rows[i].querySelector(".inp-piece").value.trim();
+      if (cut === "" && size === "" && piece === "") {
+        rows[i].remove();
       }
     }
+
+    // आखिरी लाइन में कुछ भी लिखते ही नीचे नई लाइन अपने आप जोड़ें
+    const updatedRows = tbody.querySelectorAll("tr");
+    const lastRow = updatedRows[updatedRows.length - 1];
+    const lastInputs = lastRow.querySelectorAll("input");
+    const hasValue = Array.from(lastInputs).some(inp => inp.value.trim() !== "");
+    if (hasValue) {
+      const prevRate = lastRow.querySelector(".inp-rate").value;
+      addRow(prevRate, "", "", "");
+    }
+  }
+
+  // RATE पर क्लिक करके सभी लाइनों में रेट जोड़ें
+  function setBulkRate() {
+    const newRate = prompt("सभी लाइनों के लिए RATE डालें:");
+    if (newRate !== null && newRate.trim() !== "") {
+      document.querySelectorAll(".inp-rate").forEach(inp => {
+        inp.value = newRate.trim();
+      });
+      calculateTotals();
+    }
+  }
+
+  function calculateTotals() {
+    let totalPieces = 0;
+    let totalAmount = 0;
+    document.querySelectorAll("#workTableBody tr").forEach(tr => {
+      const rate = parseFloat(tr.querySelector(".inp-rate").value) || 0;
+      const piece = parseFloat(tr.querySelector(".inp-piece").value) || 0;
+      totalPieces += piece;
+      totalAmount += rate * piece;
+    });
+    document.getElementById("totalPieceDisplay").textContent = totalPieces;
+    document.getElementById("totalAmountDisplay").textContent = Number(totalAmount.toFixed(2));
+  }
+
+  function openAdminModal() {
+    document.getElementById("inputStyleNumber").value = currentStyle === "---" ? "" : currentStyle;
+    document.getElementById("inputLogoFile").value = "";
+    document.getElementById("adminModal").classList.add("active");
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("active");
+  }
+
+  function updateHeaderInfo() {
+    const styleVal = document.getElementById("inputStyleNumber").value.trim();
+    currentStyle = styleVal || "---";
+    localStorage.setItem("mw_style", currentStyle);
+
+    const fileInput = document.getElementById("inputLogoFile");
+    if (fileInput.files && fileInput.files[0]) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        currentLogoBase64 = e.target.result;
+        localStorage.setItem("mw_logo", currentLogoBase64);
+        renderHeader();
+        closeModal("adminModal");
+      };
+      reader.readAsDataURL(fileInput.files[0]);
+    } else {
+      renderHeader();
+      closeModal("adminModal");
+    }
+  }
+  function getFormattedDateTime() {
+    const now = new Date();
+    const dd = String(now.getDate()).padStart(2, "0");
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const yyyy = now.getFullYear();
+    const dateStr = `${dd}-${mm}-${yyyy}`;
+    const timeStr = now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
+    return { dateStr, timeStr };
+  }
+
+  function saveCurrentEntry() {
+    const rows = [];
+    document.querySelectorAll("#workTableBody tr").forEach(tr => {
+      const rate = tr.querySelector(".inp-rate").value.trim();
+      const cut = tr.querySelector(".inp-cut").value.trim();
+      const size = tr.querySelector(".inp-size").value.trim();
+      const piece = tr.querySelector(".inp-piece").value.trim();
+      if (cut !== "" || size !== "" || (piece !== "" && parseFloat(piece) > 0)) {
+        rows.push({
+          rate: rate || "0",
+          cut: cut || "-",
+          size: size || "-",
+          piece: piece || "0"
+        });
+      }
+    });
+
+    if (rows.length === 0) {
+      alert("कृपया सेव करने से पहले कम से कम एक एंट्री भरें!");
+      return;
+    }
+
+    const totalPcs = document.getElementById("totalPieceDisplay").textContent;
+    const totalAmt = document.getElementById("totalAmountDisplay").textContent;
+    const { dateStr, timeStr } = getFormattedDateTime();
+
+    let history = JSON.parse(localStorage.getItem("mw_history") || "[]");
+
+    if (editingRecordId) {
+      const idx = history.findIndex(item => item.id === editingRecordId);
+      if (idx !== -1) {
+        history[idx] = {
+          ...history[idx],
+          style: currentStyle,
+          logo: currentLogoBase64,
+          rows,
+          totalPcs,
+          totalAmt
+        };
+      }
+      editingRecordId = null;
+    } else {
+      history.unshift({
+        id: Date.now(),
+        date: dateStr,
+        time: timeStr,
+        style: currentStyle,
+        logo: currentLogoBase64,
+        rows,
+        totalPcs,
+        totalAmt
+      });
+    }
+
+    localStorage.setItem("mw_history", JSON.stringify(history));
+    resetTable();
+    alert("रिकॉर्ड सफलतापूर्वक सेव हो गया है!");
+  }
+
+  function resetTable() {
+    document.getElementById("workTableBody").innerHTML = "";
+    addRow();
+    calculateTotals();
+  }
+
+  function openHistoryModal() {
+    const container = document.getElementById("historyFoldersContainer");
+    const history = JSON.parse(localStorage.getItem("mw_history") || "[]");
+
+    if (history.length === 0) {
+      container.innerHTML = `<p style="text-align:center; color:#6b7280; padding:20px;">अभी कोई रिकॉर्ड सेव नहीं है।</p>`;
+      document.getElementById("historyModal").classList.add("active");
+      return;
+    }
+
+    const grouped = {};
+    history.forEach(item => {
+      if (!grouped[item.date]) grouped[item.date] = [];
+      grouped[item.date].push(item);
+    });
+
+    let html = "";
+    Object.keys(grouped).forEach((dateKey, index) => {
+      const items = grouped[dateKey];
+      html += `
+        <div class="folder-card">
+          <div class="folder-header" onclick="toggleFolder('folder_${index}')">
+            <span>📁 ${dateKey} (${items.length} Saved)</span>
+            <span>▼</span>
+          </div>
+          <div class="folder-body ${index === 0 ? "open" : ""}" id="folder_${index}">
+      `;
+
+      items.forEach(rec => {
+        const logoHtml = rec.logo
+          ? `<img src="${rec.logo}" class="history-thumb" />`
+          : `<div class="history-thumb" style="display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#065f46;">LOGO</div>`;
+
+        let rowsHtml = "";
+        rec.rows.forEach(r => {
+          rowsHtml += `
+            <tr>
+              <td>${r.rate}</td>
+              <td>${r.cut}</td>
+              <td>${r.size}</td>
+              <td>${r.piece}</td>
+            </tr>
+          `;
+        });
+
+        html += `
+          <div class="history-item">
+            <div class="history-top">
+              ${logoHtml}
+              <div class="history-meta">
+                <div class="history-style">Style: ${rec.style}</div>
+                <div class="history-summary">Pcs: <span class="txt-red">${rec.totalPcs}</span> | Amt: <span class="txt-green">${rec.totalAmt}</span> (${rec.time})</div>
+              </div>
+            </div>
+            <div class="item-actions">
+              <button class="mini-btn mini-edit" onclick="editRecord(${rec.id})">Edit</button>
+              <button class="mini-btn mini-share" onclick="openSlipPreview(${rec.id})">Share</button>
+              <button class="mini-btn mini-del" onclick="deleteRecord(${rec.id})">Delete</button>
+            </div>
+            <table class="mini-table">
+              <thead>
+                <tr>
+                  <th>RATE</th>
+                  <th>CUT NO</th>
+                  <th>SIZE</th>
+                  <th>PIECE</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+                <tr style="background:#f9fafb;">
+                  <td colspan="2" class="txt-red">TOTAL PCS: ${rec.totalPcs}</td>
+                  <td colspan="2" class="txt-green">AMOUNT: ${rec.totalAmt}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      });
+
+      html += `</div></div>`;
+    });
+
+    container.innerHTML = html;
+    document.getElementById("historyModal").classList.add("active");
+  }
+
+  function toggleFolder(id) {
+    document.getElementById(id).classList.toggle("open");
+  }
+
+  function editRecord(id) {
+    const history = JSON.parse(localStorage.getItem("mw_history") || "[]");
+    const rec = history.find(item => item.id === id);
+    if (!rec) return;
+
+    editingRecordId = id;
+    currentStyle = rec.style;
+    currentLogoBase64 = rec.logo || "";
     renderHeader();
 
-    // Single Click on RATE -> Open Rate Box
-    rateHeaderClick.onclick = () => {
-      globalRateInput.value = defaultRate;
-      rateModal.classList.add('active');
-    };
-    closeRateBtn.onclick = () => rateModal.classList.remove('active');
+    const tbody = document.getElementById("workTableBody");
+    tbody.innerHTML = "";
+    rec.rows.forEach(r => addRow(r.rate, r.cut, r.size, r.piece));
+    addRow(rec.rows[rec.rows.length - 1]?.rate || "", "", "", "");
+    calculateTotals();
 
-    applyRateBtn.onclick = () => {
-      defaultRate = globalRateInput.value.trim();
-      entryTableBody.querySelectorAll('.rate-input').forEach(inp => {
-        inp.value = defaultRate;
-      });
-      handleTableChange();
-      rateModal.classList.remove('active');
-    };
+    closeModal("historyModal");
+  }
 
-    logoClickArea.onclick = () => {
-      adminStyleInput.value = currentStyleNumber;
-      adminLogoInput.value = '';
-      adminModal.classList.add('active');
-    };
-    closeAdminBtn.onclick = () => adminModal.classList.remove('active');
+  function deleteRecord(id) {
+    if (!confirm("क्या आप वाकई इस रिकॉर्ड को डिलीट करना चाहते हैं?")) return;
+    let history = JSON.parse(localStorage.getItem("mw_history") || "[]");
+    history = history.filter(item => item.id !== id);
+    localStorage.setItem("mw_history", JSON.stringify(history));
+    openHistoryModal();
+  }
 
-    adminLogoInput.onchange = (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const c = document.createElement('canvas');
-          const max = 350;
-          let w = img.width, h = img.height;
-          if (w > h) { if (w > max) { h *= max / w; w = max; } }
-          else { if (h > max) { w *= max / h; h = max; } }
-          c.width = w; c.height = h;
-          c.getContext('2d').drawImage(img, 0, 0, w, h);
-          currentLogoBase64 = c.toDataURL('image/jpeg', 0.8);
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    };
+  function openSlipPreview(id) {
+    const history = JSON.parse(localStorage.getItem("mw_history") || "[]");
+    const rec = history.find(item => item.id === id);
+    if (!rec) return;
 
-    applyAdminBtn.onclick = () => {
-      currentStyleNumber = adminStyleInput.value.trim();
-      renderHeader();
-      adminModal.classList.remove('active');
-    };
+    document.getElementById("slipDateTime").textContent = `DATE: ${rec.date} | TIME: ${rec.time}`;
+    document.getElementById("slipStyleNumber").textContent = rec.style;
 
-    function createRow(rateVal) {
-      const tr = document.createElement('tr');
-      const rVal = rateVal !== undefined ? rateVal : defaultRate;
-      tr.innerHTML =
-        '<td><input type="number" class="rate-input" placeholder="0" step="any" value="' + rVal + '" /></td>' +
-        '<td><input type="text" class="cut-input" placeholder="-" /></td>' +
-        '<td><input type="text" class="size-input" placeholder="-" /></td>' +
-        '<td><input type="number" class="piece-input" placeholder="0" min="0" /></td>';
-      tr.querySelectorAll('input').forEach(inp => inp.addEventListener('input', handleTableChange));
-      return tr;
+    const slipLogo = document.getElementById("slipLogoImg");
+    if (rec.logo) {
+      slipLogo.src = rec.logo;
+      slipLogo.style.display = "block";
+    } else {
+      slipLogo.style.display = "none";
     }
 
-    function isRowDataEmpty(row) {
-      const cut = row.querySelector('.cut-input').value.trim();
-      const size = row.querySelector('.size-input').value.trim();
-      const piece = row.querySelector('.piece-input').value.trim();
-      return cut === '' && size === '' && piece === '';
-    }
+    const tbody = document.getElementById("slipTableBody");
+    tbody.innerHTML = rec.rows.map(r => `
+      <tr>
+        <td>${r.rate}</td>
+        <td>${r.cut}</td>
+        <td>${r.size}</td>
+        <td>${r.piece}</td>
+      </tr>
+    `).join("");
 
-    function handleTableChange() {
-      const rows = Array.from(entryTableBody.querySelectorAll('tr'));
-      for (let i = 0; i < rows.length - 1; i++) {
-        if (isRowDataEmpty(rows[i])) rows[i].remove();
-      }
-      const updated = Array.from(entryTableBody.querySelectorAll('tr'));
-      if (!updated.length || !isRowDataEmpty(updated[updated.length - 1])) {
-        entryTableBody.appendChild(createRow(defaultRate));
-      }
+    document.getElementById("slipTotalPcs").textContent = rec.totalPcs;
+    document.getElementById("slipTotalAmt").textContent = rec.totalAmt;
 
-      let totalPcs = 0;
-      let totalAmt = 0;
-      entryTableBody.querySelectorAll('tr').forEach(row => {
-        const rate = parseFloat(row.querySelector('.rate-input').value) || 0;
-        const pcs = parseFloat(row.querySelector('.piece-input').value) || 0;
-        totalPcs += pcs;
-        totalAmt += (rate * pcs);
+    document.getElementById("slipModal").classList.add("active");
+  }
+
+    async function shareMemoImage() {
+    const slipEl = document.getElementById("slipCaptureArea");
+    const btn = document.getElementById("systemShareBtn");
+    const originalText = btn.textContent;
+    btn.textContent = "Wait...";
+
+    try {
+      const canvas = await html2canvas(slipEl, {
+        scale: 3,
+        useCORS: true,
+        backgroundColor: "#ffffff"
       });
 
-      totalPieceDisplay.textContent = totalPcs;
-      totalAmountDisplay.textContent = Number.isInteger(totalAmt) ? totalAmt : totalAmt.toFixed(2);
-    }
+      canvas.toBlob(async (blob) => {
+        const styleNum = document.getElementById("slipStyleNumber").textContent || "Memo";
+        const file = new File([blob], `Memo_${styleNum}.png`, { type: "image/png" });
 
-    entryTableBody.appendChild(createRow(''));
-
-    saveDataBtn.onclick = () => {
-      const entries = [];
-      entryTableBody.querySelectorAll('tr').forEach(row => {
-        const rate = row.querySelector('.rate-input').value.trim();
-        const cut = row.querySelector('.cut-input').value.trim();
-        const size = row.querySelector('.size-input').value.trim();
-        const piece = row.querySelector('.piece-input').value.trim();
-        if (cut || size || piece) {
-          entries.push({
-            rate: Number(rate) || 0,
-            cut: cut || '-',
-            size: size || '-',
-            piece: Number(piece) || 0
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file]
           });
+        } else {
+          alert("कृपया इसे GitHub लिंक या अपने ऐप में चलाएं—वहाँ शेयर मेनू सीधे खुलेगा।");
         }
-      });
-      if (!entries.length) { alert('Please enter at least one row before saving.'); return; }
-
-      const totalPieces = entries.reduce((s, x) => s + x.piece, 0);
-      const rawAmt = entries.reduce((s, x) => s + (x.rate * x.piece), 0);
-      const totalAmount = Number.isInteger(rawAmt) ? rawAmt : Number(rawAmt.toFixed(2));
-      const historyData = JSON.parse(localStorage.getItem('style_history_folders') || '{}');
-
-      if (editingRecordInfo) {
-        const list = historyData[editingRecordInfo.dateKey] || [];
-        const idx = list.findIndex(item => item.id === editingRecordInfo.id);
-        if (idx !== -1) {
-          list[idx].styleNumber = currentStyleNumber || 'N/A';
-          list[idx].logo = currentLogoBase64 || '';
-          list[idx].totalPieces = totalPieces;
-          list[idx].totalAmount = totalAmount;
-          list[idx].rows = entries;
-        }
-        editingRecordInfo = null;
-        alert('Memo Updated Successfully!');
-      } else {
-        const folderDate = getFolderDateKey();
-        const timeNow = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-        if (!historyData[folderDate]) historyData[folderDate] = [];
-        historyData[folderDate].unshift({
-          id: Date.now(),
-          time: timeNow,
-          styleNumber: currentStyleNumber || 'N/A',
-          logo: currentLogoBase64 || '',
-          totalPieces: totalPieces,
-          totalAmount: totalAmount,
-          rows: entries
-        });
-        alert('Saved to History (' + folderDate + ')! Ready for new entry.');
-      }
-
-      localStorage.setItem('style_history_folders', JSON.stringify(historyData));
-
-      currentLogoBase64 = '';
-      currentStyleNumber = '';
-      defaultRate = '';
-      renderHeader();
-      entryTableBody.innerHTML = '';
-      entryTableBody.appendChild(createRow(''));
-      totalPieceDisplay.textContent = '0';
-      totalAmountDisplay.textContent = '0';
-    };
-    openHistoryBtn.onclick = () => { renderHistory(); historyModal.classList.add('active'); };
-    closeHistoryBtn.onclick = () => historyModal.classList.remove('active');
-
-    function renderHistory() {
-      const historyData = JSON.parse(localStorage.getItem('style_history_folders') || '{}');
-      const dates = Object.keys(historyData);
-      if (!dates.length) {
-        historyContainer.innerHTML = '<p style="text-align:center;color:#64748b;padding:20px;">No saved records found.</p>';
-        return;
-      }
-      historyContainer.innerHTML = '';
-      dates.forEach((dateKey, idx) => {
-        const records = historyData[dateKey];
-        if (!records || !records.length) return;
-        const folderDiv = document.createElement('div');
-        folderDiv.className = 'folder-card';
-        const folderHeader = document.createElement('div');
-        folderHeader.className = 'folder-header';
-        folderHeader.innerHTML = '<span>📁 ' + dateKey + ' (' + records.length + ' Saved)</span><span>▼</span>';
-        const folderContent = document.createElement('div');
-        folderContent.className = 'folder-content' + (idx === 0 ? ' open' : '');
-        folderHeader.onclick = () => folderContent.classList.toggle('open');
-
-        records.forEach(rec => {
-          const entryDiv = document.createElement('div');
-          entryDiv.className = 'saved-entry';
-          const imgHtml = rec.logo ? '<img src="' + rec.logo + '" class="entry-thumb" />' : '<div class="entry-thumb" style="display:flex;align-items:center;justify-content:center;font-size:10px;color:#64748b;">NO LOGO</div>';
-          const rowsHtml = rec.rows.map(r => '<tr><td>' + (r.rate || 0) + '</td><td>' + r.cut + '</td><td>' + r.size + '</td><td>' + r.piece + '</td></tr>').join('');
-          const amtShow = rec.totalAmount !== undefined ? rec.totalAmount : 0;
-
-          entryDiv.innerHTML =
-            '<div class="entry-header-box">' + imgHtml +
-              '<div class="entry-meta">' +
-                '<div style="font-weight:bold;color:#1e40af;font-size:13px;">Style: ' + rec.styleNumber + '</div>' +
-                '<div style="color:#475569;font-size:11px;">Pcs: <b>' + rec.totalPieces + '</b> | Amt: <b style="color:#b91c1c;">' + amtShow + '</b> (' + rec.time + ')</div>' +
-              '</div>' +
-              '<div class="entry-actions">' +
-                '<button class="edit-btn" onclick="editHistoryEntry(\'' + dateKey + '\',' + rec.id + ')">Edit</button>' +
-                '<button class="share-btn" onclick="openShareBox(\'' + dateKey + '\',' + rec.id + ')">Share</button>' +
-                '<button class="delete-btn" onclick="deleteHistoryEntry(\'' + dateKey + '\',' + rec.id + ')">Delete</button>' +
-              '</div>' +
-            '</div>' +
-            '<table class="mini-table"><thead><tr><th>Rate</th><th>Cut No</th><th>Size</th><th>Piece</th></tr></thead><tbody>' + rowsHtml +
-            '<tr style="background:#eff6ff;font-weight:bold;"><td colspan="2">TOTAL PCS: ' + rec.totalPieces + '</td><td colspan="2" style="color:#b91c1c;">AMOUNT: ' + amtShow + '</td></tr></tbody></table>';
-          folderContent.appendChild(entryDiv);
-        });
-        folderDiv.appendChild(folderHeader);
-        folderDiv.appendChild(folderContent);
-        historyContainer.appendChild(folderDiv);
-      });
+        btn.textContent = originalText;
+      }, "image/png");
+    } catch (err) {
+      btn.textContent = originalText;
     }
-
-    window.editHistoryEntry = function(dateKey, entryId) {
-      const historyData = JSON.parse(localStorage.getItem('style_history_folders') || '{}');
-      const rec = (historyData[dateKey] || []).find(item => item.id === entryId);
-      if (!rec) return;
-
-      editingRecordInfo = { dateKey: dateKey, id: entryId };
-      currentStyleNumber = rec.styleNumber === 'N/A' ? '' : rec.styleNumber;
-      currentLogoBase64 = rec.logo || '';
-      defaultRate = rec.rows.length ? (rec.rows[0].rate || '') : '';
-      renderHeader();
-
-      entryTableBody.innerHTML = '';
-      rec.rows.forEach(r => {
-        const tr = createRow(r.rate || 0);
-        tr.querySelector('.cut-input').value = r.cut === '-' ? '' : r.cut;
-        tr.querySelector('.size-input').value = r.size === '-' ? '' : r.size;
-        tr.querySelector('.piece-input').value = r.piece || '';
-        entryTableBody.appendChild(tr);
-      });
-      entryTableBody.appendChild(createRow(defaultRate));
-      handleTableChange();
-      historyModal.classList.remove('active');
-    };
-
-    window.openShareBox = function(dateKey, entryId) {
-      const historyData = JSON.parse(localStorage.getItem('style_history_folders') || '{}');
-      const rec = (historyData[dateKey] || []).find(item => item.id === entryId);
-      if (!rec) return;
-      activeShareRecord = rec;
-      activeShareDate = dateKey;
-      drawMemoImage(dateKey, rec, () => shareModal.classList.add('active'));
-    };
-
-    closeShareBtn.onclick = () => shareModal.classList.remove('active');
-
-    function drawMemoImage(dateKey, rec, callback) {
-      const ctx = memoCanvas.getContext('2d');
-      const w = 540, rh = 38, hh = 165, th = 42, fh = 55;
-      const h = hh + th + (rec.rows.length * rh) + fh;
-      memoCanvas.width = w;
-      memoCanvas.height = h;
-
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, w, h);
-
-      ctx.fillStyle = '#1e40af';
-      ctx.fillRect(0, 0, w, 38);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 16px Arial';
-      ctx.textAlign = 'center';
-      ctx.fillText('DATE: ' + dateKey + '   |   TIME: ' + rec.time, w / 2, 25);
-
-      ctx.fillStyle = '#eff6ff';
-      ctx.fillRect(0, 38, w, 127);
-
-      ctx.fillStyle = '#1e3a8a';
-      ctx.font = 'bold 24px Arial';
-      ctx.textAlign = 'left';
-      ctx.fillText('MY WORK', 20, 72);
-
-      ctx.fillStyle = '#1d4ed8';
-      ctx.font = 'bold 13px Arial';
-      ctx.fillText('STYLE NUMBER:', 20, 102);
-
-      ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 20px Arial';
-      ctx.fillText(rec.styleNumber, 20, 130);
-
-      let y = hh;
-      const c1 = 115, c2 = 165, c3 = 125, c4 = 135;
-      ctx.fillStyle = '#1d4ed8';
-      ctx.fillRect(0, y, w, th);
-      ctx.strokeStyle = '#1e3a8a';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(0, y, w, th);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 15px Arial';
-      ctx.textAlign = 'center';
-      ctx.fillText('RATE', c1 / 2, y + 27);
-      ctx.fillText('CUT NUMBER', c1 + c2 / 2, y + 27);
-      ctx.fillText('SIZE', c1 + c2 + c3 / 2, y + 27);
-      ctx.fillText('PIECE', c1 + c2 + c3 + c4 / 2, y + 27);
-
-      y += th;
-      rec.rows.forEach((r, idx) => {
-        ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
-        ctx.fillRect(0, y, w, rh);
-        ctx.strokeStyle = '#64748b';
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(0, y, c1, rh);
-        ctx.strokeRect(c1, y, c2, rh);
-        ctx.strokeRect(c1 + c2, y, c3, rh);
-        ctx.strokeRect(c1 + c2 + c3, y, c4, rh);
-
-        ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 16px Arial';
-        ctx.fillText(String(r.rate || 0), c1 / 2, y + 25);
-        ctx.fillText(String(r.cut), c1 + c2 / 2, y + 25);
-        ctx.fillText(String(r.size), c1 + c2 + c3 / 2, y + 25);
-        ctx.fillText(String(r.piece), c1 + c2 + c3 + c4 / 2, y + 25);
-        y += rh;
-      });
-
-      const amtShow = rec.totalAmount !== undefined ? rec.totalAmount : 0;
-      ctx.fillStyle = '#dbeafe';
-      ctx.fillRect(0, y, w, fh);
-      ctx.strokeStyle = '#1e40af';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(0, y, w / 2, fh);
-      ctx.strokeRect(w / 2, y, w / 2, fh);
-
-      ctx.fillStyle = '#15803d';
-      ctx.font = 'bold 18px Arial';
-      ctx.textAlign = 'center';
-      ctx.fillText('TOTAL PIECE: ' + rec.totalPieces, w / 4, y + 34);
-
-      ctx.fillStyle = '#b91c1c';
-      ctx.fillText('TOTAL AMOUNT: ' + amtShow, (w * 3) / 4, y + 34);
-
-      if (rec.logo) {
-        const img = new Image();
-        img.onload = () => {
-          ctx.drawImage(img, w - 130, 48, 108, 108);
-          ctx.strokeStyle = '#1d4ed8';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(w - 130, 48, 108, 108);
-          if (callback) callback();
-        };
-        img.onerror = () => { if (callback) callback(); };
-        img.src = rec.logo;
-      } else {
-        ctx.strokeStyle = '#93c5fd';
-        ctx.strokeRect(w - 130, 48, 108, 108);
-        ctx.fillStyle = '#64748b';
-        ctx.font = 'bold 14px Arial';
-        ctx.fillText('NO LOGO', w - 76, 107);
-        if (callback) callback();
-      }
-    }
-
-    function downloadMemoPhoto() {
-      const fileName = 'Memo_' + (activeShareRecord.styleNumber || 'Style') + '_' + activeShareDate + '.png';
-      const link = document.createElement('a');
-      link.href = memoCanvas.toDataURL('image/png');
-      link.download = fileName;
-      link.click();
-    }
-
-    downloadGalleryBtn.onclick = () => {
-      downloadMemoPhoto();
-      alert('Memo photo saved to your Gallery / Downloads!');
-    };
-
-    shareWhatsAppBtn.onclick = () => {
-      const fileName = 'Memo_' + (activeShareRecord.styleNumber || 'Style') + '_' + activeShareDate + '.png';
-      memoCanvas.toBlob(async (blob) => {
-        if (blob && navigator.canShare) {
-          const file = new File([blob], fileName, { type: 'image/png' });
-          if (navigator.canShare({ files: [file] })) {
-            try {
-              await navigator.share({
-                files: [file],
-                title: 'My Work Memo - ' + activeShareRecord.styleNumber,
-                text: 'Style: ' + activeShareRecord.styleNumber + ' | Total Piece: ' + activeShareRecord.totalPieces + ' | Amount: ' + (activeShareRecord.totalAmount || 0)
-              });
-              return;
-            } catch (err) {}
-          }
-        }
-        downloadMemoPhoto();
-      }, 'image/png');
-    };
-
-    window.deleteHistoryEntry = function(dateKey, entryId) {
-      if (!confirm('Delete this saved memo?')) return;
-      const historyData = JSON.parse(localStorage.getItem('style_history_folders') || '{}');
-      if (historyData[dateKey]) {
-        historyData[dateKey] = historyData[dateKey].filter(item => item.id !== entryId);
-        if (!historyData[dateKey].length) delete historyData[dateKey];
-        localStorage.setItem('style_history_folders', JSON.stringify(historyData));
-        renderHistory();
-      }
-    };
-  </script>
+  }
+  setLiveDate();
+  renderHeader();
+  addRow();
+</script>
 </body>
 </html>
