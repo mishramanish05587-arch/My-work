@@ -661,7 +661,7 @@
     document.getElementById("slipModal").classList.add("active");
   }
 
-       async function shareMemoImage() {
+  async function shareMemoImage() {
     const slipEl = document.getElementById("slipCaptureArea");
     const btn = document.getElementById("systemShareBtn");
     const originalText = btn.textContent;
@@ -670,55 +670,53 @@
     const styleNum = document.getElementById("slipStyleNumber").textContent || "Memo";
     const totPcs = document.getElementById("slipTotalPcs").textContent;
     const totAmt = document.getElementById("slipTotalAmt").textContent;
-    const slipSummary = `MY WORK - Memo Slip\nStyle: ${styleNum}\nTotal Piece: ${totPcs}\nTotal Amount: ${totAmt}`;
+    const slipText = `MY WORK\nStyle: ${styleNum}\nTotal Piece: ${totPcs}\nTotal Amount: ${totAmt}`;
 
     try {
+      // 1. पहले चेक करें कि क्या यह Median.co / GoNative ऐप है
+      const isMedianApp = /gonative|median/i.test(navigator.userAgent) || window.median || window.gonative;
+
+      if (isMedianApp) {
+        btn.textContent = originalText;
+        // Median ऐप में सीधे Android Share Sheet खोलें
+        if (window.median && window.median.share && window.median.share.sharePage) {
+          window.median.share.sharePage({ text: slipText });
+        } else if (window.gonative && window.gonative.share && window.gonative.share.sharePage) {
+          window.gonative.share.sharePage({ text: slipText });
+        } else {
+          window.location.href = "gonative://share/sharePage?text=" + encodeURIComponent(slipText);
+        }
+        return;
+      }
+
+      // 2. Chrome / मोबाइल ब्राउज़र में पूरी पर्ची की फोटो (Image) शेयर करें
       const canvas = await html2canvas(slipEl, {
         scale: 2,
         useCORS: true,
         backgroundColor: "#ffffff"
       });
 
-      const dataUrl = canvas.toDataURL("image/png");
       const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
       const file = new File([blob], `Memo_${styleNum}.png`, { type: "image/png" });
-
       btn.textContent = originalText;
 
-      // 1. पहले Chrome / आधुनिक मोबाइल ब्राउज़र के लिए फोटो शेयर करें
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({
           files: [file]
         });
-      } 
-      // 2. Median.co / GoNative Android App के लिए असली Share Sheet खोलें
-      else if (window.median && window.median.share) {
-        window.median.share.sharePage({
-          url: dataUrl,
-          text: slipSummary
-        });
-      } 
-      else if (window.gonative && window.gonative.share) {
-        window.gonative.share.sharePage({
-          url: dataUrl,
-          text: slipSummary
-        });
-      }
-      // 3. Median App का डायरेक्ट URL Scheme (अगर ऊपर वाला ब्रिज लोड न हुआ हो)
-      else if (/gonative|median/i.test(navigator.userAgent)) {
-        window.location.href = "median://share/sharePage?text=" + encodeURIComponent(slipSummary);
-      }
-      // 4. सामान्य शेयर Fallback
-      else if (navigator.share) {
+      } else if (navigator.share) {
         await navigator.share({
           title: "MY WORK Memo",
-          text: slipSummary
+          text: slipText
         });
       } else {
-        alert("शेयर मेनू उपलब्ध नहीं है।");
+        alert("इस ब्राउज़र में Share सपोर्ट उपलब्ध नहीं है।");
       }
     } catch (err) {
       btn.textContent = originalText;
+      if (err.name !== "AbortError") {
+        alert("Share Error: " + err.message);
+      }
     }
   }
 
