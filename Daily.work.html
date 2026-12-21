@@ -399,14 +399,18 @@
     openHistoryBtn.onclick = () => { renderHistory(); historyModal.classList.add('active'); };
     closeHistoryBtn.onclick = () => historyModal.classList.remove('active');
 
-    function renderHistory() {
+        function renderHistory() {
       const historyData = JSON.parse(localStorage.getItem('style_history_folders') || '{}');
       const dates = Object.keys(historyData);
       if (!dates.length) {
         historyContainer.innerHTML = '<p style="text-align:center;color:#64748b;padding:20px;">No saved records found.</p>';
         return;
       }
-      historyContainer.innerHTML = '';
+      historyContainer.innerHTML = '<div style="display:flex;gap:8px;margin-bottom:10px;position:sticky;top:0;z-index:10;background:#f8fafc;padding:6px 0;">' +
+        '<button onclick="shareSelectedMemos()" style="flex:1;background:#16a34a;color:white;border:none;padding:8px;border-radius:8px;font-weight:bold;font-size:12px;">📤 Share Selected (WhatsApp)</button>' +
+        '<button onclick="saveSelectedToStorage()" style="flex:1;background:#1e40af;color:white;border:none;padding:8px;border-radius:8px;font-weight:bold;font-size:12px;">💾 Save to Internal Storage</button>' +
+      '</div>';
+
       dates.forEach((dateKey, idx) => {
         const records = historyData[dateKey];
         if (!records || !records.length) return;
@@ -427,7 +431,9 @@
           const amtShow = rec.totalAmount !== undefined ? rec.totalAmount : 0;
 
           entryDiv.innerHTML =
-            '<div class="entry-header-box">' + imgHtml +
+            '<div class="entry-header-box">' +
+              '<input type="checkbox" class="memo-select-chk" data-date="' + dateKey + '" data-id="' + rec.id + '" style="width:20px;height:20px;margin-right:6px;accent-color:#16a34a;">' +
+              imgHtml +
               '<div class="entry-meta">' +
                 '<div style="font-weight:bold;color:#1e40af;font-size:13px;">Style: ' + rec.styleNumber + '</div>' +
                 '<div style="color:#475569;font-size:11px;">Pcs: <b>' + rec.totalPieces + '</b> | Amt: <b style="color:#b91c1c;">' + amtShow + '</b> (' + rec.time + ')</div>' +
@@ -435,11 +441,13 @@
               '<div class="entry-actions">' +
                 '<button class="edit-btn" onclick="editHistoryEntry(\'' + dateKey + '\',' + rec.id + ')">Edit</button>' +
                 '<button class="share-btn" onclick="openShareBox(\'' + dateKey + '\',' + rec.id + ')">Share</button>' +
-                '<button class="delete-btn" onclick="deleteHistoryEntry(\'' + dateKey + '\',' + rec.id + ')">Delete</button>' +
+                '<button class="delete-btn" onclick="deleteHistoryEntry(\'' + dateKey + '\',' + rec.id + ')">Del</button>' +
               '</div>' +
             '</div>' +
-            '<table class="mini-table"><thead><tr><th>Rate</th><th>Cut No</th><th>Size</th><th>Piece</th></tr></thead><tbody>' + rowsHtml +
-            '<tr style="background:#eff6ff;font-weight:bold;"><td colspan="2">TOTAL PCS: ' + rec.totalPieces + '</td><td colspan="2" style="color:#b91c1c;">AMOUNT: ' + amtShow + '</td></tr></tbody></table>';
+            '<table class="mini-table">' +
+              '<tr style="background:#eff6ff;color:#1e40af;font-weight:bold;"><td>Rate</td><td>Cut</td><td>Size</td><td>Pcs</td></tr>' +
+              rowsHtml +
+            '</table>';
           folderContent.appendChild(entryDiv);
         });
         folderDiv.appendChild(folderHeader);
