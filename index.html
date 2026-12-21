@@ -158,14 +158,20 @@
 
     document.getElementById('dailyWorkFrame').src = 'https://' + 'mishramanish05587-arch.github.io/My-work/Daily.work.html';
 
+        if (sessionStorage.getItem('myWorkUnlocked') === 'yes') {
+      document.getElementById('lockScreen').style.display = 'none';
+    }
+
     function unlockApp() {
       const pinVal = document.getElementById('pinInput').value.trim();
       if (pinVal === '1981') {
+        sessionStorage.setItem('myWorkUnlocked', 'yes');
         document.getElementById('lockScreen').style.display = 'none';
       } else {
         document.getElementById('pinError').style.display = 'block';
       }
     }
+
     document.getElementById('pinInput').addEventListener('keyup', function(e) {
       if (e.key === 'Enter') unlockApp();
     });
