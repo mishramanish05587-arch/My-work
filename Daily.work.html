@@ -705,8 +705,8 @@
           logging: false
         });
         const styleNum = (rec.style || "Memo").replace(/[^a-z0-9_-]/gi, "_");
-        preparedSlipFileName = `MY_WORK_Memo_${styleNum}.jpg`;
-        preparedSlipDataUrl = canvas.toDataURL("image/jpeg", 0.92);
+        preparedSlipFileName = `MY_WORK_Memo_${styleNum}.png`;
+        preparedSlipDataUrl = canvas.toDataURL("image/png", 0.92);
       } catch (e) {}
     }, 100);
   }
@@ -731,8 +731,8 @@
           logging: false
         });
         const styleNum = (document.getElementById("slipStyleNumber").textContent || "Memo").replace(/[^a-z0-9_-]/gi, "_");
-        fileName = `MY_WORK_Memo_${styleNum}.jpg`;
-        dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+        fileName = `MY_WORK_Memo_${styleNum}.png`;
+        dataUrl = canvas.toDataURL("image/png", 0.92);
       }
 
       if (window.median && window.median.share && window.median.share.downloadFile) {
@@ -746,7 +746,7 @@
 
       const res = await fetch(dataUrl);
       const blob = await res.blob();
-      const file = new File([blob], fileName, { type: "image/jpeg" });
+      const file = new File([blob], fileName, { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({ files: [file], title: "MY WORK Memo" });
       }
