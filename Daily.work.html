@@ -659,6 +659,8 @@
     localStorage.setItem("mw_history", JSON.stringify(history));
     openHistoryModal();
   }
+  let preparedSlipDataUrl = "";
+  let preparedSlipFileName = "";
 
   function openSlipPreview(id) {
     const history = JSON.parse(localStorage.getItem("mw_history") || "[]");
@@ -666,6 +668,7 @@
     if (!rec) return;
 
     activeSlipRecord = rec;
+    preparedSlipDataUrl = "";
     document.getElementById("slipDateTime").textContent = `DATE: ${rec.date} | TIME: ${rec.time}`;
     document.getElementById("slipStyleNumber").textContent = rec.style;
 
@@ -689,88 +692,47 @@
 
     document.getElementById("slipTotalPcs").textContent = rec.totalPcs;
     document.getElementById("slipTotalAmt").textContent = rec.totalAmt;
-
     document.getElementById("slipModal").classList.add("active");
+
+    setTimeout(async () => {
+      try {
+        const slipEl = document.getElementById("slipCaptureArea");
+        const canvas = await html2canvas(slipEl, {
+          scale: 1.5,
+          useCORS: true,
+          allowTaint: true,
+          backgroundColor: "#ffffff",
+          logging: false
+        });
+        const styleNum = (rec.style || "Memo").replace(/[^a-z0-9_-]/gi, "_");
+        preparedSlipFileName = `MY_WORK_Memo_${styleNum}.jpg`;
+        preparedSlipDataUrl = canvas.toDataURL("image/jpeg", 0.92);
+      } catch (e) {}
+    }, 100);
   }
 
-    async function saveMemoImage() {
-    const slipEl = document.getElementById("slipCaptureArea");
-    const btn = document.getElementById("saveImgBtn");
-    const originalText = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = "Saving...";
-
-    try {
-      const canvas = await html2canvas(slipEl, {
-        scale: 2,
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: "#ffffff",
-        logging: false
-      });
-
-      const styleNum = (document.getElementById("slipStyleNumber").textContent || "Memo")
-        .replace(/[^a-z0-9_-]/gi, "_");
-      const fileName = `MY_WORK_Memo_${styleNum}.png`;
-      const dataUrl = canvas.toDataURL("image/png");
-
-      if (window.median && window.median.share && window.median.share.downloadFile) {
-        window.median.share.downloadFile({ url: dataUrl, filename: fileName, open: false });
-        alert("पर्ची की फोटो गैलरी/डाउनलोड में सेव हो गई है!");
-        return;
-      }
-      if (window.gonative && window.gonative.share && window.gonative.share.downloadFile) {
-        window.gonative.share.downloadFile({ url: dataUrl, filename: fileName, open: false });
-        alert("पर्ची की फोटो गैलरी/डाउनलोड में सेव हो गई है!");
-        return;
-      }
-
-      const link = document.createElement("a");
-      link.href = dataUrl;
-      link.download = fileName;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      alert("पर्ची की फोटो फ़ोन में सेव हो गई है!");
-    } catch (err) {
-      console.error("Save error:", err);
-      alert("फोटो सेव नहीं हो पाई, कृपया दोबारा कोशिश करें।");
-    } finally {
-      btn.disabled = false;
-      btn.textContent = originalText;
-    }
-  }
-
-      async function shareToWhatsAppText() {
-    const slipEl = document.getElementById("slipCaptureArea");
+  async function shareToWhatsAppText() {
     const btn = document.querySelector(".btn-compact-share");
     if (btn && btn.disabled) return;
     const oldText = btn ? btn.textContent : "Share";
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = "Opening...";
-    }
 
     try {
-      await new Promise(r => setTimeout(r, 30));
-      const canvas = await html2canvas(slipEl, {
-        scale: 1.5,
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: "#ffffff",
-        logging: false
-      });
+      let dataUrl = preparedSlipDataUrl;
+      let fileName = preparedSlipFileName;
 
-      const styleNum = (document.getElementById("slipStyleNumber").textContent || "Memo")
-        .replace(/[^a-z0-9_-]/gi, "_");
-      const fileName = `MY_WORK_Memo_${styleNum}.png`;
-      const dataUrl = canvas.toDataURL("image/png");
-      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
-      const file = blob ? new File([blob], fileName, { type: "image/png" }) : null;
-
-      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: "MY WORK Memo" });
-        return;
+      if (!dataUrl) {
+        if (btn) { btn.disabled = true; btn.textContent = "Opening..."; }
+        const slipEl = document.getElementById("slipCaptureArea");
+        const canvas = await html2canvas(slipEl, {
+          scale: 1.5,
+          useCORS: true,
+          allowTaint: true,
+          backgroundColor: "#ffffff",
+          logging: false
+        });
+        const styleNum = (document.getElementById("slipStyleNumber").textContent || "Memo").replace(/[^a-z0-9_-]/gi, "_");
+        fileName = `MY_WORK_Memo_${styleNum}.jpg`;
+        dataUrl = canvas.toDataURL("image/jpeg", 0.92);
       }
 
       if (window.median && window.median.share && window.median.share.downloadFile) {
@@ -782,12 +744,12 @@
         return;
       }
 
-      const link = document.createElement("a");
-      link.href = dataUrl;
-      link.download = fileName;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      const res = await fetch(dataUrl);
+      const blob = await res.blob();
+      const file = new File([blob], fileName, { type: "image/jpeg" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: "MY WORK Memo" });
+      }
     } catch (err) {
       if (err && err.name !== "AbortError") {
         alert("फोटो शेयर करने में समस्या आई।");
@@ -798,8 +760,7 @@
         btn.textContent = oldText;
       }
     }
-  
-
+  }
 
   setLiveDate();
   renderHeader();
