@@ -428,7 +428,7 @@
     document.getElementById(id).classList.remove("active");
   }
 
-  function updateHeaderInfo() {
+    function updateHeaderInfo() {
     const styleVal = document.getElementById("inputStyleNumber").value.trim();
     currentStyle = styleVal || "---";
     localStorage.setItem("mw_style", currentStyle);
@@ -437,10 +437,22 @@
     if (fileInput.files && fileInput.files[0]) {
       const reader = new FileReader();
       reader.onload = function (e) {
-        currentLogoBase64 = e.target.result;
-        localStorage.setItem("mw_logo", currentLogoBase64);
-        renderHeader();
-        closeModal("adminModal");
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          const maxSize = 250;
+          let w = img.width, h = img.height;
+          if (w > h) { if (w > maxSize) { h *= maxSize / w; w = maxSize; } }
+          else { if (h > maxSize) { w *= maxSize / h; h = maxSize; } }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          currentLogoBase64 = canvas.toDataURL("image/jpeg", 0.8);
+          localStorage.setItem("mw_logo", currentLogoBase64);
+          renderHeader();
+          closeModal("adminModal");
+        };
+        img.src = e.target.result;
       };
       reader.readAsDataURL(fileInput.files[0]);
     } else {
@@ -448,6 +460,7 @@
       closeModal("adminModal");
     }
   }
+
 
   function getFormattedDateTime() {
     const now = new Date();
@@ -728,11 +741,20 @@
     }
   }
 
-    async function shareToWhatsAppText() {
+      async function shareToWhatsAppText() {
     const slipEl = document.getElementById("slipCaptureArea");
+    const btn = document.querySelector(".btn-compact-share");
+    if (btn && btn.disabled) return;
+    const oldText = btn ? btn.textContent : "Share";
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Opening...";
+    }
+
     try {
+      await new Promise(r => setTimeout(r, 30));
       const canvas = await html2canvas(slipEl, {
-        scale: 2,
+        scale: 1.5,
         useCORS: true,
         allowTaint: true,
         backgroundColor: "#ffffff",
@@ -747,10 +769,7 @@
       const file = blob ? new File([blob], fileName, { type: "image/png" }) : null;
 
       if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          files: [file],
-          title: "MY WORK Memo"
-        });
+        await navigator.share({ files: [file], title: "MY WORK Memo" });
         return;
       }
 
@@ -769,10 +788,15 @@
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      alert("पर्ची की फोटो सेव हो गई है, अब WhatsApp से भेज दें।");
     } catch (err) {
-      if (err && err.name === "AbortError") return;
-      alert("फोटो शेयर करने में समस्या आई।");
+      if (err && err.name !== "AbortError") {
+        alert("फोटो शेयर करने में समस्या आई।");
+      }
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = oldText;
+      }
     }
   }
 
