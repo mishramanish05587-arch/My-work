@@ -4,7 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>MY WORK - Daily Work</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script>
+  var s = document.createElement('script');
+  s.src = 'https://cdnjs.' + 'cloudflare.com' + '/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+  document.head.appendChild(s);
+</script>
+
   <style>
     :root {
       --primary: #065f46;
@@ -106,7 +111,6 @@
       font-weight: 800;
     }
 
-    /* Total Piece Red & Total Amount Green */
     .total-pcs { color: #dc2626; }
     .total-amt { color: #059669; }
 
@@ -192,13 +196,13 @@
     .slip-table th { padding: 7px 4px; font-size: 11px; }
     .slip-table td { padding: 6px 4px; text-align: center; font-size: 12px; font-weight: 700; }
 
-    .share-action-wrap { display: flex; justify-content: center; margin-top: 16px; }
+    .share-action-wrap { display: flex; justify-content: center; gap: 10px; margin-top: 16px; }
     .btn-compact-share {
       background-color: var(--accent);
       color: #ffffff;
       border: none;
       border-radius: 8px;
-      padding: 10px 28px;
+      padding: 10px 24px;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
@@ -206,6 +210,16 @@
       align-items: center;
       gap: 6px;
       box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+    }
+    .btn-whatsapp-direct {
+      background-color: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
     }
   </style>
 </head>
@@ -318,14 +332,18 @@
     </div>
 
     <div class="share-action-wrap">
-      <button class="btn-compact-share" id="systemShareBtn" onclick="shareMemoImage()">Share</button>
+            <button class="btn-compact-share" id="saveImgBtn" onclick="saveMemoImage()">Save Image</button>
+
+      <button class="btn-whatsapp-direct" onclick="shareToWhatsAppText()">WhatsApp</button>
     </div>
   </div>
 </div>
+
 <script>
   let currentLogoBase64 = localStorage.getItem("mw_logo") || "";
   let currentStyle = localStorage.getItem("mw_style") || "---";
   let editingRecordId = null;
+  let activeSlipRecord = null;
 
   function setLiveDate() {
     const now = new Date();
@@ -355,13 +373,11 @@
     tbody.appendChild(tr);
   }
 
-  // ऑटोमेटिक अप-डाउन कॉलम और लाइव कैलकुलेशन
   function handleInput(el) {
     calculateTotals();
     const tbody = document.getElementById("workTableBody");
     const rows = Array.from(tbody.querySelectorAll("tr"));
 
-    // अगर बीच की कोई लाइन पूरी तरह खाली हो जाए (सिर्फ Rate को छोड़कर), तो उसे ऑटोमेटिक हटा दें
     for (let i = 0; i < rows.length - 1; i++) {
       const cut = rows[i].querySelector(".inp-cut").value.trim();
       const size = rows[i].querySelector(".inp-size").value.trim();
@@ -371,7 +387,6 @@
       }
     }
 
-    // आखिरी लाइन में कुछ भी लिखते ही नीचे नई लाइन अपने आप जोड़ें
     const updatedRows = tbody.querySelectorAll("tr");
     const lastRow = updatedRows[updatedRows.length - 1];
     const lastInputs = lastRow.querySelectorAll("input");
@@ -382,7 +397,6 @@
     }
   }
 
-  // RATE पर क्लिक करके सभी लाइनों में रेट जोड़ें
   function setBulkRate() {
     const newRate = prompt("सभी लाइनों के लिए RATE डालें:");
     if (newRate !== null && newRate.trim() !== "") {
@@ -436,6 +450,7 @@
       closeModal("adminModal");
     }
   }
+
   function getFormattedDateTime() {
     const now = new Date();
     const dd = String(now.getDate()).padStart(2, "0");
@@ -510,7 +525,6 @@
     addRow();
     calculateTotals();
   }
-
   function openHistoryModal() {
     const container = document.getElementById("historyFoldersContainer");
     const history = JSON.parse(localStorage.getItem("mw_history") || "[]");
@@ -634,6 +648,7 @@
     const rec = history.find(item => item.id === id);
     if (!rec) return;
 
+    activeSlipRecord = rec;
     document.getElementById("slipDateTime").textContent = `DATE: ${rec.date} | TIME: ${rec.time}`;
     document.getElementById("slipStyleNumber").textContent = rec.style;
 
@@ -661,58 +676,102 @@
     document.getElementById("slipModal").classList.add("active");
   }
 
-  async function shareMemoImage() {
+    async function saveMemoImage() {
     const slipEl = document.getElementById("slipCaptureArea");
-    const btn = document.getElementById("systemShareBtn");
+    const btn = document.getElementById("saveImgBtn");
     const originalText = btn.textContent;
     btn.disabled = true;
-    btn.textContent = "Please wait...";
+    btn.textContent = "Saving...";
 
     try {
-      if (typeof html2canvas !== "function") {
-        throw new Error("Image library could not be loaded. Please open the app with an internet connection.");
-      }
-
-      if (typeof navigator.share !== "function") {
-        throw new Error("इस ऐप/ब्राउज़र में फोन का Share विकल्प उपलब्ध नहीं है। कृपया फाइल Chrome में खोलें।");
-      }
-
       const canvas = await html2canvas(slipEl, {
         scale: 2,
         useCORS: true,
-        allowTaint: false,
+        allowTaint: true,
         backgroundColor: "#ffffff",
         logging: false
-      });
-
-      const blob = await new Promise((resolve, reject) => {
-        canvas.toBlob(result => {
-          if (result) resolve(result);
-          else reject(new Error("पर्ची की PNG इमेज नहीं बन पाई।"));
-        }, "image/png");
       });
 
       const styleNum = (document.getElementById("slipStyleNumber").textContent || "Memo")
         .replace(/[^a-z0-9_-]/gi, "_");
       const fileName = `MY_WORK_Memo_${styleNum}.png`;
-      const file = new File([blob], fileName, { type: "image/png" });
+      const dataUrl = canvas.toDataURL("image/png");
 
-      // Open the Android/Chrome share sheet with the actual PNG file.
-      await navigator.share({
-        files: [file],
-        title: "MY WORK Memo",
-        text: "MY WORK Memo"
-      });
+      if (window.median && window.median.share && window.median.share.downloadFile) {
+        window.median.share.downloadFile({ url: dataUrl, filename: fileName, open: false });
+        alert("पर्ची की फोटो गैलरी/डाउनलोड में सेव हो गई है!");
+        return;
+      }
+      if (window.gonative && window.gonative.share && window.gonative.share.downloadFile) {
+        window.gonative.share.downloadFile({ url: dataUrl, filename: fileName, open: false });
+        alert("पर्ची की फोटो गैलरी/डाउनलोड में सेव हो गई है!");
+        return;
+      }
 
+      const link = document.createElement("a");
+      link.href = dataUrl;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      alert("पर्ची की फोटो फ़ोन में सेव हो गई है!");
     } catch (err) {
-      if (err && err.name === "AbortError") return;
-      console.error("Memo sharing error:", err);
-      alert("शेयर नहीं हो पाया। कृपया Chrome में खोलकर Share दोबारा दबाएँ।\n" + (err.message || ""));
+      console.error("Save error:", err);
+      alert("फोटो सेव नहीं हो पाई, कृपया दोबारा कोशिश करें।");
     } finally {
       btn.disabled = false;
       btn.textContent = originalText;
     }
   }
+
+    async function shareToWhatsAppText() {
+    const slipEl = document.getElementById("slipCaptureArea");
+    try {
+      const canvas = await html2canvas(slipEl, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: "#ffffff",
+        logging: false
+      });
+
+      const styleNum = (document.getElementById("slipStyleNumber").textContent || "Memo")
+        .replace(/[^a-z0-9_-]/gi, "_");
+      const fileName = `MY_WORK_Memo_${styleNum}.png`;
+      const dataUrl = canvas.toDataURL("image/png");
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      const file = blob ? new File([blob], fileName, { type: "image/png" }) : null;
+
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: "MY WORK Memo"
+        });
+        return;
+      }
+
+      if (window.median && window.median.share && window.median.share.downloadFile) {
+        window.median.share.downloadFile({ url: dataUrl, filename: fileName, open: true });
+        return;
+      }
+      if (window.gonative && window.gonative.share && window.gonative.share.downloadFile) {
+        window.gonative.share.downloadFile({ url: dataUrl, filename: fileName, open: true });
+        return;
+      }
+
+      const link = document.createElement("a");
+      link.href = dataUrl;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      alert("पर्ची की फोटो सेव हो गई है, अब WhatsApp से भेज दें।");
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      alert("फोटो शेयर करने में समस्या आई।");
+    }
+  }
+
 
   setLiveDate();
   renderHeader();
