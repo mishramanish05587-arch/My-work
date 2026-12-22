@@ -518,11 +518,17 @@
     alert("रिकॉर्ड सफलतापूर्वक सेव हो गया है!");
   }
 
-  function resetTable() {
+    function resetTable() {
     document.getElementById("workTableBody").innerHTML = "";
+    currentLogoBase64 = "";
+    currentStyle = "---";
+    localStorage.removeItem("mw_logo");
+    localStorage.removeItem("mw_style");
+    renderHeader();
     addRow();
     calculateTotals();
   }
+
   function openHistoryModal() {
     const container = document.getElementById("historyFoldersContainer");
     const history = JSON.parse(localStorage.getItem("mw_history") || "[]");
