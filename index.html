@@ -527,6 +527,15 @@
           <input type="number" id="entrySalInput" class="field-input" placeholder="0" />
         </div>
       </div>
+          <div style="margin-top: 12px; margin-bottom: 12px; text-align: left;">
+      <textarea 
+        id="workDescription" 
+        rows="1" 
+        placeholder="विवरण / नोट्स लिखें (Enter से नई लाइन)..."
+        oninput="this.style.height = 'auto'; this.style.height = (this.scrollHeight) + 'px';"
+        style="width: 100%; min-height: 42px; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; font-family: inherit; line-height: 1.4; box-sizing: border-box; resize: none; overflow-y: hidden; display: block;">
+      </textarea>
+    </div>
       <button class="save-entry-btn" onclick="saveMoneyEntry()">💾 सेव करें</button>
     </div>
 
@@ -616,30 +625,40 @@
   }
 
   // 4. Save Advance & Salary
-  function saveMoneyEntry() {
-    const dateVal = document.getElementById("entryDateInput").value || getTodayISO();
-    const advVal = parseFloat(document.getElementById("entryAdvInput").value) || 0;
-    const salVal = parseFloat(document.getElementById("entrySalInput").value) || 0;
+      function saveMoneyEntry() {
+      const dateVal = document.getElementById("entryDateInput").value || getTodayISO();
+      const advVal = parseFloat(document.getElementById("entryAdvInput").value) || 0;
+      const salVal = parseFloat(document.getElementById("entrySalInput").value) || 0;
+      const descInput = document.getElementById("workDescription");
+      const descVal = descInput ? descInput.value.trim() : "";
 
-    if (advVal <= 0 && salVal <= 0) {
-      alert("कृपया एडवांस या सैलरी की राशि भरें!");
-      return;
+      if (advVal <= 0 && salVal <= 0 && descVal === "") {
+        alert("कृपया एडवांस, सैलरी या विवरण में से कुछ भरें!");
+        return;
+      }
+
+      const data = getRecords();
+      if (!data[dateVal]) data[dateVal] = [];
+
+      if (advVal > 0) {
+        data[dateVal].push({ id: Date.now() + 1, type: "advance", amount: advVal });
+      }
+      if (salVal > 0) {
+        data[dateVal].push({ id: Date.now() + 2, type: "salary", amount: salVal });
+      }
+      if (descVal !== "") {
+        data[dateVal].push({ id: Date.now() + 3, type: "description", text: descVal });
+      }
+
+      document.getElementById("entryAdvInput").value = "";
+      document.getElementById("entrySalInput").value = "";
+      if (descInput) {
+        descInput.value = "";
+        descInput.style.height = "42px";
+      }
+      saveRecords(data);
     }
 
-    const data = getRecords();
-    if (!data[dateVal]) data[dateVal] = [];
-
-    if (advVal > 0) {
-      data[dateVal].push({ id: Date.now() + 1, type: "advance", amount: advVal });
-    }
-    if (salVal > 0) {
-      data[dateVal].push({ id: Date.now() + 2, type: "salary", amount: salVal });
-    }
-
-    document.getElementById("entryAdvInput").value = "";
-    document.getElementById("entrySalInput").value = "";
-    saveRecords(data);
-  }
 
   function deleteEntry(dateKey, entryId) {
     if (!confirm("क्या आप इस एंट्री को हटाना चाहते हैं?")) return;
@@ -704,6 +723,9 @@
           labelHtml = `<span class="bold-adv">एडवांस: ₹${item.amount}</span>`;
         } else if (item.type === "salary") {
           labelHtml = `<span class="bold-sal">सैलरी: ₹${item.amount}</span>`;
+                  } else if (item.type === "description") {
+          labelHtml = `<span style="white-space: pre-line; display: block; text-align: left; color: #333;">📝 ${item.text}</span>`;
+
         }
         return `
           <div class="entry-pill">
