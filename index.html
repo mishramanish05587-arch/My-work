@@ -737,17 +737,57 @@
 
       return `
         <div class="folder-box">
-          <div class="folder-head" onclick="document.getElementById('f_${idx}').classList.toggle('open')">
+          <div class="folder-head" onclick="document.getElementById('f_${idx}').classList.toggle('open')" style="display: flex; justify-content: space-between; align-items: center;">
             <span>📁 ${dateKey}</span>
-            <span>▼</span>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <button onclick="event.stopPropagation(); editFolder('${dateKey}')" title="एडिट करें" style="background: none; border: none; font-size: 16px; cursor: pointer; padding: 2px 4px;">✏️</button>
+              <button onclick="event.stopPropagation(); deleteFolder('${dateKey}')" title="फ़ोल्डर हटाएं" style="background: none; border: none; font-size: 15px; cursor: pointer; padding: 2px 4px;">❌</button>
+              <span>▼</span>
+            </div>
           </div>
           <div class="folder-content ${idx === 0 ? "open" : ""}" id="f_${idx}">
             ${itemsHtml}
           </div>
         </div>
+
       `;
     }).join("");
   }
+      // 6. Edit & Delete Folder Functions
+    function deleteFolder(dateKey) {
+      if (confirm("क्या आप " + dateKey + " का पूरा फ़ोल्डर हटाना चाहते हैं?")) {
+        const data = getRecords();
+        delete data[dateKey];
+        saveRecords(data);
+      }
+    }
+
+    function editFolder(dateKey) {
+      const data = getRecords();
+      if (!data[dateKey]) return;
+
+      const dateInput = document.getElementById("entryDateInput");
+      if (dateInput) dateInput.value = dateKey;
+
+      const descItem = data[dateKey].find(item => item.type === "description");
+      const descInput = document.getElementById("workDescription");
+      if (descInput) {
+        if (descItem) {
+          descInput.value = descItem.text;
+          descInput.style.height = "auto";
+          descInput.style.height = (descInput.scrollHeight) + "px";
+          data[dateKey] = data[dateKey].filter(item => item.id !== descItem.id);
+          if (data[dateKey].length === 0) delete data[dateKey];
+          saveRecords(data);
+        } else {
+          descInput.value = "";
+        }
+        descInput.focus();
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
 </script>
 </body>
 </html>
